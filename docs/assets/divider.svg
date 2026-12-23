@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 16" width="1200" height="16" role="presentation" aria-hidden="true">
+  <defs>
+    <linearGradient id="div-scan" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#10B981" stop-opacity="0" />
+      <stop offset="50%" stop-color="#10B981" stop-opacity="0.55" />
+      <stop offset="100%" stop-color="#10B981" stop-opacity="0" />
+    </linearGradient>
+    <style><![CDATA[
+      @keyframes divSweep {
+        0% { transform: translateX(-220px); }
+        100% { transform: translateX(1220px); }
+      }
+      .sweep { animation: divSweep 4.6s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+      @media (prefers-reduced-motion: reduce) {
+        .sweep { animation: none !important; opacity: 0; }
+      }
+    ]]></style>
+  </defs>
+  <line x1="0" y1="8" x2="1200" y2="8" stroke="#71717A" stroke-opacity="0.22" stroke-width="1" />
+  <rect class="sweep" x="0" y="7" width="220" height="2" rx="1" fill="url(#div-scan)" />
+</svg>

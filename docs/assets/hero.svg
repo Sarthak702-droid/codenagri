@@ -1,0 +1,245 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 380" width="1200" height="380" role="img" aria-labelledby="hero-title hero-desc">
+  <title id="hero-title">CodeNagri — Your repo's Vastu and tech-park report</title>
+  <desc id="hero-desc">Architectural dark obsidian banner featuring the CodeNagri 2x2 brand mark, product tagline, and an animated tech-park treemap preview with a scanning bar.</desc>
+
+  <defs>
+    <radialGradient id="top-vignette" cx="50%" cy="0%" r="72%" fx="50%" fy="0%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.075" />
+      <stop offset="55%" stop-color="#FFFFFF" stop-opacity="0.015" />
+      <stop offset="100%" stop-color="#09090B" stop-opacity="0" />
+    </radialGradient>
+
+    <radialGradient id="emerald-ambient" cx="85%" cy="22%" r="42%">
+      <stop offset="0%" stop-color="#10B981" stop-opacity="0.11" />
+      <stop offset="100%" stop-color="#09090B" stop-opacity="0" />
+    </radialGradient>
+
+    <linearGradient id="surface-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#111115" />
+      <stop offset="100%" stop-color="#0B0B0E" />
+    </linearGradient>
+
+    <linearGradient id="scan-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#FAFAFA" stop-opacity="0" />
+      <stop offset="50%" stop-color="#FAFAFA" stop-opacity="0.72" />
+      <stop offset="100%" stop-color="#FAFAFA" stop-opacity="0" />
+    </linearGradient>
+
+    <linearGradient id="beam-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#10B981" stop-opacity="0" />
+      <stop offset="50%" stop-color="#10B981" stop-opacity="0.16" />
+      <stop offset="100%" stop-color="#10B981" stop-opacity="0" />
+    </linearGradient>
+
+    <clipPath id="card-clip">
+      <rect x="0.5" y="0.5" width="1199" height="379" rx="18" />
+    </clipPath>
+
+    <clipPath id="map-clip">
+      <rect x="646" y="76" width="490" height="224" rx="12" />
+    </clipPath>
+
+    <style><![CDATA[
+      .sans { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+      .mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+
+      @keyframes scanSweep {
+        0% { transform: translateX(-180px); }
+        100% { transform: translateX(620px); }
+      }
+      @keyframes vScan {
+        0% { transform: translateY(-48px); opacity: 0; }
+        12% { opacity: 1; }
+        88% { opacity: 1; }
+        100% { transform: translateY(250px); opacity: 0; }
+      }
+      @keyframes pulseDot {
+        0%, 100% { opacity: 0.45; }
+        50% { opacity: 1; }
+      }
+      @keyframes tileBreathA {
+        0%, 100% { opacity: 0.88; }
+        50% { opacity: 1; }
+      }
+      @keyframes tileBreathB {
+        0%, 100% { opacity: 0.78; }
+        50% { opacity: 0.96; }
+      }
+      @keyframes scoreDash {
+        0% { stroke-dashoffset: 113; }
+        28%, 78% { stroke-dashoffset: 22; }
+        100% { stroke-dashoffset: 113; }
+      }
+
+      .scan-line { animation: scanSweep 3.8s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+      .radar-beam { animation: vScan 4.8s ease-in-out infinite; }
+      .dot-live { animation: pulseDot 2.2s ease-in-out infinite; }
+      .tile-a { animation: tileBreathA 3.6s ease-in-out infinite; }
+      .tile-b { animation: tileBreathB 4.4s ease-in-out infinite 0.7s; }
+      .tile-c { animation: tileBreathA 4.0s ease-in-out infinite 1.4s; }
+      .mini-ring { animation: scoreDash 6.2s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+
+      @media (prefers-reduced-motion: reduce) {
+        .scan-line, .radar-beam, .dot-live, .tile-a, .tile-b, .tile-c, .mini-ring {
+          animation: none !important;
+        }
+        .mini-ring { stroke-dashoffset: 22; }
+        .radar-beam { opacity: 0; }
+      }
+    ]]></style>
+  </defs>
+
+  <!-- Main Architectural Frame -->
+  <g clip-path="url(#card-clip)">
+    <rect width="1200" height="380" fill="#09090B" />
+    <rect width="1200" height="380" fill="url(#top-vignette)" />
+    <rect width="1200" height="380" fill="url(#emerald-ambient)" />
+
+    <!-- Subtle Vertical Architectural Guide Rails -->
+    <line x1="600" y1="0" x2="600" y2="380" stroke="#FFFFFF" stroke-opacity="0.045" stroke-width="1" />
+    <line x1="0" y1="54" x2="1200" y2="54" stroke="#FFFFFF" stroke-opacity="0.055" stroke-width="1" />
+    <line x1="0" y1="326" x2="1200" y2="326" stroke="#FFFFFF" stroke-opacity="0.055" stroke-width="1" />
+
+    <!-- Top-edge quiet traveling scan line -->
+    <rect class="scan-line" x="0" y="53.5" width="210" height="1.5" fill="url(#scan-grad)" />
+
+    <!-- Top Status Strip -->
+    <g transform="translate(56, 22)">
+      <circle class="dot-live" cx="5" cy="5" r="3.5" fill="#10B981" />
+      <text class="mono" x="18" y="9" font-size="11" letter-spacing="1.4" fill="#A1A1AA">CLIENT-SIDE · ZERO BACKEND · PUBLIC GITHUB REST</text>
+    </g>
+
+    <g transform="translate(970, 22)">
+      <text class="mono" x="0" y="9" font-size="11" letter-spacing="1.2" fill="#71717A">v0.0.0 · REACT 19 + VITE 8</text>
+    </g>
+
+    <!-- Corner Registration Ticks -->
+    <path d="M56 350 h10 M61 345 v10" stroke="#FFFFFF" stroke-opacity="0.16" stroke-width="1" />
+    <path d="M1134 350 h10 M1139 345 v10" stroke="#FFFFFF" stroke-opacity="0.16" stroke-width="1" />
+
+    <!-- Left Editorial Identity Column -->
+    <g transform="translate(56, 84)">
+      <!-- 2x2 BrandMark matching src/App.tsx -->
+      <rect x="0" y="0" width="46" height="46" rx="10" fill="#141418" stroke="#FFFFFF" stroke-opacity="0.14" stroke-width="1.2" />
+      <rect x="7" y="7" width="14.5" height="14.5" rx="3" fill="#10B981" />
+      <rect x="24.5" y="7" width="14.5" height="14.5" rx="3" fill="#F59E0B" />
+      <rect x="7" y="24.5" width="14.5" height="14.5" rx="3" fill="#52525B" />
+      <rect x="24.5" y="24.5" width="14.5" height="14.5" rx="3" fill="#EF4444" />
+
+      <text class="mono" x="60" y="21" font-size="11" letter-spacing="1.8" fill="#71717A">ARCHITECTURE AUDITOR</text>
+      <text class="sans" x="60" y="40" font-size="14" font-weight="500" fill="#D4D4D8">Repository Spatial Report</text>
+
+      <!-- Main Wordmark -->
+      <text class="sans" x="0" y="114" font-size="60" font-weight="700" letter-spacing="-2.4" fill="#FAFAFA">Code<tspan fill="#10B981">Nagri</tspan></text>
+
+      <!-- Tagline -->
+      <text class="sans" x="0" y="148" font-size="20" font-weight="400" letter-spacing="-0.3" fill="#D4D4D8">Your repo's Vastu &amp; tech-park report.</text>
+
+      <!-- Short Description -->
+      <text class="sans" x="0" y="179" font-size="14" fill="#8B8B95">Map file bloat, inspect nesting depth, score architecture hygiene,</text>
+      <text class="sans" x="0" y="199" font-size="14" fill="#8B8B95">and export 2x report cards — straight from any public GitHub URL.</text>
+
+      <!-- Feature Micro-Chips -->
+      <g transform="translate(0, 224)">
+        <rect x="0" y="0" width="112" height="24" rx="6" fill="#FFFFFF" fill-opacity="0.04" stroke="#FFFFFF" stroke-opacity="0.1" />
+        <text class="mono" x="56" y="16" font-size="10.5" text-anchor="middle" fill="#D4D4D8">Treemap · Sunburst</text>
+
+        <rect x="122" y="0" width="98" height="24" rx="6" fill="#FFFFFF" fill-opacity="0.04" stroke="#FFFFFF" stroke-opacity="0.1" />
+        <text class="mono" x="171" y="16" font-size="10.5" text-anchor="middle" fill="#D4D4D8">Vastu Score</text>
+
+        <rect x="230" y="0" width="84" height="24" rx="6" fill="#FFFFFF" fill-opacity="0.04" stroke="#FFFFFF" stroke-opacity="0.1" />
+        <text class="mono" x="272" y="16" font-size="10.5" text-anchor="middle" fill="#D4D4D8">⌘K Palette</text>
+
+        <rect x="324" y="0" width="96" height="24" rx="6" fill="#FFFFFF" fill-opacity="0.04" stroke="#FFFFFF" stroke-opacity="0.1" />
+        <text class="mono" x="372" y="16" font-size="10.5" text-anchor="middle" fill="#D4D4D8">2x PNG Card</text>
+      </g>
+    </g>
+
+    <!-- Right Interactive-Style Mini App Preview Frame -->
+    <g>
+      <rect x="632" y="64" width="518" height="252" rx="14" fill="url(#surface-grad)" stroke="#FFFFFF" stroke-opacity="0.11" stroke-width="1" />
+
+      <!-- Window Chrome -->
+      <rect x="632" y="64" width="518" height="32" rx="14" fill="#141418" />
+      <rect x="632" y="82" width="518" height="14" fill="#141418" />
+      <line x1="632" y1="96" x2="1150" y2="96" stroke="#FFFFFF" stroke-opacity="0.07" />
+      <circle cx="650" cy="80" r="3.5" fill="#FFFFFF" fill-opacity="0.14" />
+      <circle cx="662" cy="80" r="3.5" fill="#FFFFFF" fill-opacity="0.14" />
+      <circle cx="674" cy="80" r="3.5" fill="#FFFFFF" fill-opacity="0.14" />
+      <text class="mono" x="692" y="84" font-size="10.5" fill="#71717A">repo / <tspan fill="#E4E4E7">facebook/react</tspan></text>
+      <text class="mono" x="1134" y="84" font-size="10" text-anchor="end" fill="#10B981">● surveyed</text>
+
+      <!-- Mini Score Column Inside Preview -->
+      <g transform="translate(652, 114)">
+        <circle cx="24" cy="24" r="18" fill="none" stroke="#FFFFFF" stroke-opacity="0.09" stroke-width="4" />
+        <circle class="mini-ring" cx="24" cy="24" r="18" fill="none" stroke="#10B981" stroke-width="4" stroke-linecap="round"
+                stroke-dasharray="113" stroke-dashoffset="22" transform="rotate(-90 24 24)" />
+        <text class="mono" x="24" y="28" font-size="12" font-weight="700" text-anchor="middle" fill="#FAFAFA">81</text>
+
+        <text class="mono" x="54" y="20" font-size="10" fill="#71717A">VASTU INDEX</text>
+        <text class="sans" x="54" y="36" font-size="12" font-weight="600" fill="#10B981">Vastu Compliant</text>
+      </g>
+
+      <!-- Mini Zone Legend -->
+      <g transform="translate(918, 117)" class="mono" font-size="9.5" fill="#A1A1AA">
+        <rect x="0" y="2" width="7" height="7" rx="1.5" fill="#10B981" />
+        <text x="12" y="9">Loft</text>
+        <rect x="52" y="2" width="7" height="7" rx="1.5" fill="#F59E0B" />
+        <text x="64" y="9">Corp</text>
+        <rect x="106" y="2" width="7" height="7" rx="1.5" fill="#EF4444" />
+        <text x="118" y="9">Jam</text>
+        <rect x="154" y="2" width="7" height="7" rx="1.5" fill="#52525B" />
+        <text x="166" y="9">Bunker</text>
+      </g>
+
+      <!-- Mini Treemap Grid -->
+      <g clip-path="url(#map-clip)">
+        <g transform="translate(650, 152)">
+          <!-- Row 1 -->
+          <rect class="tile-a" x="0" y="0" width="166" height="82" rx="6" fill="#EF4444" />
+          <text class="mono" x="10" y="20" font-size="9.5" font-weight="600" fill="#09090B">ReactDOMFloat.js</text>
+          <text class="mono" x="10" y="72" font-size="9" fill="#09090B" fill-opacity="0.72">321 KB · d4</text>
+
+          <rect class="tile-b" x="172" y="0" width="128" height="82" rx="6" fill="#52525B" />
+          <text class="mono" x="182" y="20" font-size="9.5" font-weight="600" fill="#F4F4F5">client/hydration/</text>
+          <text class="mono" x="182" y="72" font-size="9" fill="#E4E4E7" fill-opacity="0.76">depth 6</text>
+
+          <rect class="tile-c" x="306" y="0" width="110" height="82" rx="6" fill="#F59E0B" />
+          <text class="mono" x="316" y="20" font-size="9.5" font-weight="600" fill="#09090B">Scheduler.js</text>
+          <text class="mono" x="316" y="72" font-size="9" fill="#09090B" fill-opacity="0.72">16.2 KB · d3</text>
+
+          <rect class="tile-a" x="422" y="0" width="60" height="82" rx="6" fill="#10B981" />
+          <text class="mono" x="430" y="20" font-size="9" font-weight="600" fill="#09090B">index</text>
+          <text class="mono" x="430" y="72" font-size="8.5" fill="#09090B" fill-opacity="0.72">0.9 KB</text>
+
+          <!-- Row 2 -->
+          <rect class="tile-c" x="0" y="88" width="126" height="54" rx="6" fill="#F59E0B" />
+          <text class="mono" x="10" y="108" font-size="9.5" font-weight="600" fill="#09090B">ReactHooks.js</text>
+          <text class="mono" x="10" y="132" font-size="9" fill="#09090B" fill-opacity="0.72">11.4 KB</text>
+
+          <rect class="tile-a" x="132" y="88" width="90" height="54" rx="6" fill="#10B981" />
+          <text class="mono" x="142" y="108" font-size="9.5" font-weight="600" fill="#09090B">utils.ts</text>
+          <text class="mono" x="142" y="132" font-size="9" fill="#09090B" fill-opacity="0.72">2.4 KB</text>
+
+          <rect class="tile-b" x="228" y="88" width="144" height="54" rx="6" fill="#52525B" />
+          <text class="mono" x="238" y="108" font-size="9.5" font-weight="600" fill="#F4F4F5">fizz/instructions/</text>
+          <text class="mono" x="238" y="132" font-size="9" fill="#E4E4E7" fill-opacity="0.76">depth 7 · bunker</text>
+
+          <rect class="tile-b" x="378" y="88" width="104" height="54" rx="6" fill="#10B981" />
+          <text class="mono" x="388" y="108" font-size="9.5" font-weight="600" fill="#09090B">routes.ts</text>
+          <text class="mono" x="388" y="132" font-size="9" fill="#09090B" fill-opacity="0.72">3.1 KB</text>
+        </g>
+
+        <!-- Vertical Radar Scan Beam sweeping over mini treemap -->
+        <rect class="radar-beam" x="646" y="128" width="490" height="36" fill="url(#beam-grad)" />
+      </g>
+    </g>
+
+    <!-- Footer Caption Strip -->
+    <text class="mono" x="56" y="355" font-size="10.5" fill="#71717A">SARTHAK702-DROID / CODENAGRI</text>
+    <text class="mono" x="1116" y="355" font-size="10.5" text-anchor="end" fill="#71717A">PRESS ⌘K IN-APP TO SEARCH FILES &amp; ACTIONS</text>
+  </g>
+
+  <!-- Outer Crisp Hairline Border -->
+  <rect x="0.5" y="0.5" width="1199" height="379" rx="18" fill="none" stroke="#FFFFFF" stroke-opacity="0.09" stroke-width="1" />
+</svg>

@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 180" width="1200" height="180" role="img" aria-labelledby="pipe-title pipe-desc">
+  <title id="pipe-title">CodeNagri Client-Side Analysis Pipeline</title>
+  <desc id="pipe-desc">Five-step animated pipeline showing GitHub URL parsing, parallel REST tree fetching, binary filtering and zone classification, Vastu scoring, and interactive report rendering.</desc>
+
+  <defs>
+    <style><![CDATA[
+      .sans { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+      .mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+
+      @keyframes dashFlow {
+        to { stroke-dashoffset: -28; }
+      }
+      @keyframes signalMove {
+        0% { transform: translateX(0); opacity: 0; }
+        8% { opacity: 1; }
+        92% { opacity: 1; }
+        100% { transform: translateX(910px); opacity: 0; }
+      }
+      @keyframes nodePulse {
+        0%, 100% { opacity: 0.72; }
+        50% { opacity: 1; }
+      }
+
+      .flow-line { stroke-dasharray: 4 10; animation: dashFlow 1.6s linear infinite; }
+      .signal { animation: signalMove 4.2s cubic-bezier(0.35, 0, 0.25, 1) infinite; }
+      .n1 { animation: nodePulse 4.2s ease-in-out infinite 0.0s; }
+      .n2 { animation: nodePulse 4.2s ease-in-out infinite 0.8s; }
+      .n3 { animation: nodePulse 4.2s ease-in-out infinite 1.6s; }
+      .n4 { animation: nodePulse 4.2s ease-in-out infinite 2.4s; }
+      .n5 { animation: nodePulse 4.2s ease-in-out infinite 3.2s; }
+
+      @media (prefers-reduced-motion: reduce) {
+        .flow-line, .signal, .n1, .n2, .n3, .n4, .n5 { animation: none !important; }
+        .signal { opacity: 0; }
+      }
+    ]]></style>
+  </defs>
+
+  <rect x="0.5" y="0.5" width="1199" height="179" rx="16" fill="#0B0B0E" stroke="#FFFFFF" stroke-opacity="0.09" />
+  <text class="mono" x="40" y="34" font-size="10.5" letter-spacing="1.6" fill="#71717A">CLIENT-SIDE PIPELINE · ZERO SERVER ROUNDTRIPS</text>
+  <text class="mono" x="1160" y="34" font-size="10" text-anchor="end" fill="#52525B">30m sessionStorage cache</text>
+
+  <!-- Base Connector Line + Animated Flow -->
+  <line x1="145" y1="98" x2="1055" y2="98" stroke="#FFFFFF" stroke-opacity="0.1" stroke-width="1.5" />
+  <line class="flow-line" x1="145" y1="98" x2="1055" y2="98" stroke="#10B981" stroke-opacity="0.55" stroke-width="1.5" />
+
+  <!-- Traveling Signal Dot -->
+  <circle class="signal" cx="145" cy="98" r="4" fill="#10B981" />
+
+  <!-- Step 1 -->
+  <g class="n1" transform="translate(40, 58)">
+    <rect width="194" height="80" rx="11" fill="#111115" stroke="#FFFFFF" stroke-opacity="0.12" />
+    <text class="mono" x="14" y="21" font-size="9.5" fill="#71717A">STEP 01</text>
+    <circle cx="176" cy="17" r="3.5" fill="#10B981" />
+    <text class="sans" x="14" y="45" font-size="13.5" font-weight="600" fill="#FAFAFA">GitHub Input</text>
+    <text class="mono" x="14" y="64" font-size="10" fill="#A1A1AA">owner/repo or URL</text>
+  </g>
+
+  <!-- Step 2 -->
+  <g class="n2" transform="translate(271.5, 58)">
+    <rect width="194" height="80" rx="11" fill="#111115" stroke="#FFFFFF" stroke-opacity="0.12" />
+    <text class="mono" x="14" y="21" font-size="9.5" fill="#71717A">STEP 02</text>
+    <circle cx="176" cy="17" r="3.5" fill="#F59E0B" />
+    <text class="sans" x="14" y="45" font-size="13.5" font-weight="600" fill="#FAFAFA">REST Tree Fetch</text>
+    <text class="mono" x="14" y="64" font-size="10" fill="#A1A1AA">parallel + 30m cache</text>
+  </g>
+
+  <!-- Step 3 -->
+  <g class="n3" transform="translate(503, 58)">
+    <rect width="194" height="80" rx="11" fill="#111115" stroke="#FFFFFF" stroke-opacity="0.12" />
+    <text class="mono" x="14" y="21" font-size="9.5" fill="#71717A">STEP 03</text>
+    <circle cx="176" cy="17" r="3.5" fill="#EF4444" />
+    <text class="sans" x="14" y="45" font-size="13.5" font-weight="600" fill="#FAFAFA">Filter &amp; Classify</text>
+    <text class="mono" x="14" y="64" font-size="10" fill="#A1A1AA">skip binaries · 4 zones</text>
+  </g>
+
+  <!-- Step 4 -->
+  <g class="n4" transform="translate(734.5, 58)">
+    <rect width="194" height="80" rx="11" fill="#111115" stroke="#FFFFFF" stroke-opacity="0.12" />
+    <text class="mono" x="14" y="21" font-size="9.5" fill="#71717A">STEP 04</text>
+    <circle cx="176" cy="17" r="3.5" fill="#10B981" />
+    <text class="sans" x="14" y="45" font-size="13.5" font-weight="600" fill="#FAFAFA">Vastu Engine</text>
+    <text class="mono" x="14" y="64" font-size="10" fill="#A1A1AA">score · penalties · roast</text>
+  </g>
+
+  <!-- Step 5 -->
+  <g class="n5" transform="translate(966, 58)">
+    <rect width="194" height="80" rx="11" fill="#111115" stroke="#FFFFFF" stroke-opacity="0.12" />
+    <text class="mono" x="14" y="21" font-size="9.5" fill="#71717A">STEP 05</text>
+    <circle cx="176" cy="17" r="3.5" fill="#FAFAFA" />
+    <text class="sans" x="14" y="45" font-size="13.5" font-weight="600" fill="#FAFAFA">Visual Report</text>
+    <text class="mono" x="14" y="64" font-size="10" fill="#A1A1AA">map · charts · 2x PNG</text>
+  </g>
+
+  <text class="mono" x="600" y="162" font-size="9.5" text-anchor="middle" fill="#52525B">NO LOGIN  ·  NO API KEYS  ·  NO DATA LEAVES YOUR BROWSER</text>
+</svg>
