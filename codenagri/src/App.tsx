@@ -17,13 +17,23 @@ import {
   Table2,
 } from 'lucide-react'
 import type {
+  DeveloperAnalysis,
   FileEntry,
+  ProfileTemplateId,
+  ProfileWorkspaceTab,
   RecentAudit,
   RepoAnalysis,
+  SearchMode,
   WorkspaceTab,
   ZoneId,
 } from './types/repo'
 import { GitHubApiError, fetchRepoAnalysis, isAbortError } from './lib/github'
+import {
+  fetchDeveloperAnalysis,
+  loadSessionToken,
+  saveSessionToken,
+} from './lib/githubProfile'
+import { parseGitHubInput } from './lib/inputParser'
 import { formatStarCount } from './lib/zones'
 import { celebrateVastuCompliant } from './lib/celebrate'
 import { loadRecentAudits, saveRecentAudit } from './lib/history'
@@ -56,6 +66,10 @@ const loadCommandPalette = () =>
   import('./components/CommandPalette').then((m) => ({
     default: m.CommandPalette,
   }))
+const loadProfileWorkspace = () =>
+  import('./components/ProfileWorkspace').then((m) => ({
+    default: m.ProfileWorkspace,
+  }))
 
 const VastuScorePanel = lazy(loadVastuScorePanel)
 const TechParkMap = lazy(loadTechParkMap)
@@ -64,6 +78,7 @@ const FileExplorer = lazy(loadFileExplorer)
 const ReportCard = lazy(loadReportCard)
 const FileInspectorDrawer = lazy(loadFileInspectorDrawer)
 const CommandPalette = lazy(loadCommandPalette)
+const ProfileWorkspace = lazy(loadProfileWorkspace)
 
 function SectionSkeleton({ height = 'h-48' }: { height?: string }) {
   return (
@@ -86,13 +101,39 @@ const WORKSPACE_TABS: ReadonlyArray<{
   { id: 'explorer', label: 'Explorer', keyHint: '3', icon: Table2 },
 ]
 
+const VALID_TEMPLATES = new Set<ProfileTemplateId>([
+  'obsidian',
+  'editorial',
+  'bento',
+  'terminal',
+])
+
 function syncRepoUrlParam(repoFullName: string | null): void {
   if (typeof window === 'undefined') return
   const url = new URL(window.location.href)
   if (repoFullName) {
     url.searchParams.set('repo', repoFullName)
+    url.searchParams.delete('user')
+    url.searchParams.delete('template')
   } else {
     url.searchParams.delete('repo')
+  }
+  window.history.replaceState({}, '', url.toString())
+}
+
+function syncUserUrlParam(
+  username: string | null,
+  template?: ProfileTemplateId,
+): void {
+  if (typeof window === 'undefined') return
+  const url = new URL(window.location.href)
+  if (username) {
+    url.searchParams.set('user', username)
+    if (template) url.searchParams.set('template', template)
+    url.searchParams.delete('repo')
+  } else {
+    url.searchParams.delete('user')
+    url.searchParams.delete('template')
   }
   window.history.replaceState({}, '', url.toString())
 }
@@ -114,13 +155,31 @@ function BrandMark() {
 export default function App() {
   const [query, setQuery] = useState(() => {
     if (typeof window === 'undefined') return ''
-    return new URLSearchParams(window.location.search).get('repo')?.trim() ?? ''
+    const params = new URLSearchParams(window.location.search)
+    return (
+      params.get('repo')?.trim() ||
+      params.get('user')?.trim() ||
+      ''
+    )
   })
+  const [searchMode, setSearchMode] = useState<SearchMode>('auto')
+  const [token, setToken] = useState<string>(() => loadSessionToken())
   const [lastAttempt, setLastAttempt] = useState<string | null>(null)
+  const [loadingKind, setLoadingKind] = useState<'repo' | 'profile'>('repo')
   const [analysis, setAnalysis] = useState<RepoAnalysis | null>(null)
+  const [profileAnalysis, setProfileAnalysis] = useState<DeveloperAnalysis | null>(null)
+  const [profileTab, setProfileTab] = useState<ProfileWorkspaceTab>('templates')
+  const [selectedTemplate, setSelectedTemplate] = useState<ProfileTemplateId>(() => {
+    if (typeof window === 'undefined') return 'obsidian'
+    const raw = new URLSearchParams(window.location.search).get('template')?.trim() as ProfileTemplateId | undefined
+    return raw && VALID_TEMPLATES.has(raw) ? raw : 'obsidian'
+  })
+  const [isDeepScanning, setIsDeepScanning] = useState(false)
+  const [exportTrigger, setExportTrigger] = useState(0)
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState<GitHubApiError | null>(null)
-  const [roastOpen, setRoastOpen] = useState(false)
+  const [roastOpen, setRoastOpen] = useState(true)
+  const [featuredRoast, setFeaturedRoast] = useState<string | null>(null)
 
   const [activeTab, setActiveTab] = useState<WorkspaceTab>('map')
   const [activeZone, setActiveZone] = useState<ZoneId | null>(null)
@@ -153,6 +212,7 @@ export default function App() {
       void loadVastuScorePanel()
       void loadTechParkMap()
       void loadReportCard()
+      void loadProfileWorkspace()
     }
     if (typeof window === 'undefined') return
     if ('requestIdleCallback' in window) {
@@ -173,15 +233,32 @@ export default function App() {
   const runAnalysis = useCallback(
     async (
       rawInput: string,
-      options?: { bypassCache?: boolean; targetTab?: WorkspaceTab },
+      options?: {
+        bypassCache?: boolean
+        targetTab?: WorkspaceTab
+        modeOverride?: SearchMode
+        deepCommitScan?: boolean
+      },
     ) => {
       const trimmed = rawInput.trim()
       if (!trimmed) {
         setError(
           new GitHubApiError(
             'invalid_input',
-            'Enter a GitHub repo like owner/repo or paste its full URL.',
+            'Enter a GitHub username (e.g. Sarthak702-droid) or repo (e.g. facebook/react).',
           ),
+        )
+        return
+      }
+
+      let parsed: ReturnType<typeof parseGitHubInput>
+      try {
+        parsed = parseGitHubInput(trimmed, options?.modeOverride ?? searchMode)
+      } catch (err) {
+        setError(
+          err instanceof GitHubApiError
+            ? err
+            : new GitHubApiError('invalid_input', 'Invalid GitHub input.'),
         )
         return
       }
@@ -194,8 +271,10 @@ export default function App() {
 
       setLastAttempt(trimmed)
       setError(null)
+      setLoadingKind(parsed.kind)
       setIsLoading(true)
-      setRoastOpen(false)
+      setRoastOpen(true)
+      setFeaturedRoast(null)
       setActiveZone(null)
       setCurrentFolder('')
       setDrawerOpen(false)
@@ -207,12 +286,49 @@ export default function App() {
       }
 
       try {
-        const result = await fetchRepoAnalysis(trimmed, {
+        if (parsed.kind === 'profile') {
+          const profileResult = await fetchDeveloperAnalysis(parsed.username, {
+            bypassCache: options?.bypassCache,
+            deepCommitScan: options?.deepCommitScan,
+            token,
+            signal: controller.signal,
+          })
+          if (requestIdRef.current !== currentId) return
+
+          setAnalysis(null)
+          setProfileAnalysis(profileResult)
+          setQuery(profileResult.profile.login)
+          syncUserUrlParam(profileResult.profile.login, selectedTemplate)
+
+          const updatedHistory = saveRecentAudit({
+            fullName: `@${profileResult.profile.login}`,
+            score: profileResult.vastuScore,
+            verdictTone: profileResult.verdictTone,
+            kind: 'profile',
+            avatarUrl: profileResult.profile.avatarUrl,
+          })
+          setRecentAudits(updatedHistory)
+
+          if (profileResult.fromCache) {
+            toast.info(`Loaded @${profileResult.profile.login} from cache`, {
+              description: 'Zero GitHub API quota spent.',
+            })
+          } else if (profileResult.vastuScore >= 80) {
+            celebrateVastuCompliant()
+            toast.success(
+              `@${profileResult.profile.login} is Vastu Compliant (${profileResult.vastuScore}/100)`,
+            )
+          }
+          return
+        }
+
+        const result = await fetchRepoAnalysis(`${parsed.owner}/${parsed.repo}`, {
           bypassCache: options?.bypassCache,
           signal: controller.signal,
         })
         if (requestIdRef.current !== currentId) return
 
+        setProfileAnalysis(null)
         setAnalysis(result)
         setQuery(result.metadata.fullName)
         syncRepoUrlParam(result.metadata.fullName)
@@ -221,6 +337,7 @@ export default function App() {
           fullName: result.metadata.fullName,
           score: result.vastu.score,
           verdictTone: result.vastu.verdictTone,
+          kind: 'repo',
         })
         setRecentAudits(updatedHistory)
 
@@ -254,16 +371,66 @@ export default function App() {
         }
       }
     },
-    [],
+    [searchMode, selectedTemplate, token],
   )
+
+  const handleRunDeepScan = useCallback(async () => {
+    if (!profileAnalysis || isDeepScanning) return
+    setIsDeepScanning(true)
+    try {
+      const deepResult = await fetchDeveloperAnalysis(profileAnalysis.profile.login, {
+        bypassCache: true,
+        deepCommitScan: true,
+        token,
+      })
+      setProfileAnalysis(deepResult)
+      toast.success(`Deep commit scan complete for @${deepResult.profile.login}`, {
+        description: `${deepResult.kpis.recentCommits} commits mapped across ${deepResult.kpis.totalLanguages} languages.`,
+      })
+    } catch (err) {
+      toast.error(
+        err instanceof GitHubApiError
+          ? err.message
+          : 'Deep commit scan failed. Try again shortly.',
+      )
+    } finally {
+      setIsDeepScanning(false)
+    }
+  }, [profileAnalysis, isDeepScanning, token])
+
+  const handleSelectTemplate = useCallback(
+    (id: ProfileTemplateId) => {
+      setSelectedTemplate(id)
+      if (profileAnalysis) {
+        syncUserUrlParam(profileAnalysis.profile.login, id)
+      }
+    },
+    [profileAnalysis],
+  )
+
+  const handleSaveToken = useCallback((nextToken: string) => {
+    saveSessionToken(nextToken)
+    setToken(nextToken.trim())
+    if (nextToken.trim()) {
+      toast.success('Session GitHub token saved (memory/sessionStorage only)')
+    } else {
+      toast.info('Session GitHub token cleared')
+    }
+  }, [])
 
   useEffect(() => {
     if (bootedFromUrlRef.current || typeof window === 'undefined') return
     bootedFromUrlRef.current = true
-    const repoParam = new URLSearchParams(window.location.search).get('repo')?.trim()
-    if (repoParam) {
+    const params = new URLSearchParams(window.location.search)
+    const userParam = params.get('user')?.trim()
+    const repoParam = params.get('repo')?.trim()
+    if (userParam) {
       queueMicrotask(() => {
-        void runAnalysis(repoParam)
+        void runAnalysis(userParam, { modeOverride: 'profile' })
+      })
+    } else if (repoParam) {
+      queueMicrotask(() => {
+        void runAnalysis(repoParam, { modeOverride: 'repo' })
       })
     }
   }, [runAnalysis])
@@ -288,29 +455,33 @@ export default function App() {
         return
       }
 
-      if (isTyping || paletteOpen || drawerOpen || !analysis) return
+      if (isTyping || paletteOpen || drawerOpen || (!analysis && !profileAnalysis)) return
 
       const lower = e.key.toLowerCase()
       if (lower === 'r') {
         e.preventDefault()
         setRoastOpen((open) => !open)
       } else if (e.key === '1') {
-        setActiveTab('map')
+        if (profileAnalysis && !analysis) setProfileTab('templates')
+        else setActiveTab('map')
       } else if (e.key === '2') {
-        setActiveTab('analytics')
+        if (profileAnalysis && !analysis) setProfileTab('languages')
+        else setActiveTab('analytics')
       } else if (e.key === '3') {
-        setActiveTab('explorer')
+        if (profileAnalysis && !analysis) setProfileTab('commits')
+        else setActiveTab('explorer')
       }
     }
 
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [analysis, paletteOpen, drawerOpen, activeZone, togglePalette])
+  }, [analysis, profileAnalysis, paletteOpen, drawerOpen, activeZone, togglePalette])
 
   const handleReset = useCallback(() => {
     requestIdRef.current += 1
     abortControllerRef.current?.abort()
     setAnalysis(null)
+    setProfileAnalysis(null)
     setError(null)
     setIsLoading(false)
     setQuery('')
@@ -319,9 +490,11 @@ export default function App() {
     setActiveZone(null)
     setCurrentFolder('')
     setActiveTab('map')
+    setProfileTab('templates')
     setDrawerOpen(false)
     setInspectedFile(null)
     syncRepoUrlParam(null)
+    syncUserUrlParam(null)
   }, [])
 
   const handleRetry = useCallback(() => {
@@ -336,28 +509,50 @@ export default function App() {
     setDrawerOpen(true)
   }, [])
 
+  const handleInspectFilePath = useCallback(
+    (path: string) => {
+      if (!analysis) return
+      const found = analysis.files.find((f) => f.path === path)
+      if (found) {
+        setInspectedFile(found)
+        setDrawerOpen(true)
+      }
+    },
+    [analysis],
+  )
+
   const handleDrillToFolder = useCallback((folderPath: string) => {
     setCurrentFolder(folderPath)
     setActiveTab('map')
   }, [])
 
   const handleCopyShareLink = useCallback(async () => {
-    if (!analysis || typeof window === 'undefined') return
+    if (typeof window === 'undefined') return
     const url = new URL(window.location.href)
-    url.searchParams.set('repo', analysis.metadata.fullName)
+    if (profileAnalysis && !analysis) {
+      url.searchParams.set('user', profileAnalysis.profile.login)
+      url.searchParams.set('template', selectedTemplate)
+      url.searchParams.delete('repo')
+    } else if (analysis) {
+      url.searchParams.set('repo', analysis.metadata.fullName)
+      url.searchParams.delete('user')
+      url.searchParams.delete('template')
+    } else {
+      return
+    }
     try {
       await navigator.clipboard.writeText(url.toString())
       toast.success('Share link copied')
     } catch {
       toast.error('Clipboard permission unavailable')
     }
-  }, [analysis])
+  }, [analysis, profileAnalysis, selectedTemplate])
 
   const normalizedQuery = query.trim().toLowerCase()
   const activePreset =
     PRESETS.find((preset) => preset.toLowerCase() === normalizedQuery) ?? null
 
-  const showTopHeader = isLoading || Boolean(analysis)
+  const showTopHeader = isLoading || Boolean(analysis) || Boolean(profileAnalysis)
 
   return (
     <MotionConfig reducedMotion="user">
@@ -393,12 +588,12 @@ export default function App() {
         <div className="relative z-10 flex min-h-screen flex-col">
           {/* Header */}
           {showTopHeader ? (
-            <header className="sticky top-0 z-30 border-b border-white/[0.08] bg-[#09090B]/85 backdrop-blur-md">
-              <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-3 sm:px-6 lg:flex-row lg:items-center lg:gap-6">
+            <header className="sticky top-0 z-30 border-b border-white/[0.08] bg-[#09090B]">
+              <div className="mx-auto flex max-w-6xl flex-col gap-2.5 px-4 py-3 sm:px-6 lg:flex-row lg:items-start lg:gap-6">
                 <button
                   type="button"
                   onClick={handleReset}
-                  className="flex w-fit shrink-0 cursor-pointer items-center gap-2.5 text-left transition hover:opacity-80"
+                  className="flex w-fit shrink-0 cursor-pointer items-center gap-2.5 pt-1 text-left transition hover:opacity-80"
                 >
                   <BrandMark />
                   <span className="text-sm font-semibold tracking-tight text-zinc-100">
@@ -410,11 +605,17 @@ export default function App() {
                   <SearchBar
                     value={query}
                     onChange={setQuery}
-                    onSubmit={(input) => void runAnalysis(input)}
+                    onSubmit={(input, modeOverride) =>
+                      void runAnalysis(input, { modeOverride })
+                    }
                     isLoading={isLoading}
                     activePreset={activePreset}
                     compact
                     onOpenPalette={openPalette}
+                    mode={searchMode}
+                    onChangeMode={setSearchMode}
+                    hasToken={Boolean(token)}
+                    onSaveToken={handleSaveToken}
                   />
                 </div>
               </div>
@@ -453,7 +654,7 @@ export default function App() {
           <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-4 sm:px-6">
             <AnimatePresence mode="wait">
               {/* Calm Editorial Landing Page */}
-              {!analysis && !isLoading && (
+              {!analysis && !profileAnalysis && !isLoading && (
                 <motion.div
                   key="landing"
                   initial={{ opacity: 0, y: 10 }}
@@ -473,18 +674,22 @@ export default function App() {
                     </p>
 
                     <p className="mx-auto mt-3 max-w-lg text-sm leading-relaxed text-zinc-500">
-                      Paste any public GitHub repository to map file bloat,
-                      folder nesting depth, and get a deterministic architecture
-                      score. Zero login, zero backend.
+                      Paste a GitHub <strong>@username</strong> for a developer KPI &amp; language portfolio card with your photo, or any <strong>owner/repo</strong> to map file bloat and folder depth.
                     </p>
 
                     <div className="mt-8">
                       <SearchBar
                         value={query}
                         onChange={setQuery}
-                        onSubmit={(input) => void runAnalysis(input)}
+                        onSubmit={(input, modeOverride) =>
+                          void runAnalysis(input, { modeOverride })
+                        }
                         isLoading={isLoading}
                         activePreset={activePreset}
+                        mode={searchMode}
+                        onChangeMode={setSearchMode}
+                        hasToken={Boolean(token)}
+                        onSaveToken={handleSaveToken}
                       />
                     </div>
 
@@ -518,11 +723,21 @@ export default function App() {
                             key={item.fullName}
                             type="button"
                             onClick={() => {
-                              setQuery(item.fullName)
-                              void runAnalysis(item.fullName)
+                              const cleaned = item.fullName.replace(/^@+/, '')
+                              setQuery(cleaned)
+                              void runAnalysis(cleaned, {
+                                modeOverride: item.kind === 'profile' ? 'profile' : 'auto',
+                              })
                             }}
                             className="inline-flex cursor-pointer items-center gap-1.5 font-mono text-[11px] text-zinc-400 transition hover:text-zinc-100"
                           >
+                            {item.avatarUrl && (
+                              <img
+                                src={item.avatarUrl}
+                                alt=""
+                                className="h-3.5 w-3.5 rounded-full object-cover"
+                              />
+                            )}
                             <span>{item.fullName}</span>
                             <span className="text-zinc-600">{item.score}</span>
                           </button>
@@ -560,8 +775,35 @@ export default function App() {
                   transition={{ duration: 0.22 }}
                   className="flex flex-1 flex-col justify-center py-16"
                 >
-                  <RadarLoader repoLabel={lastAttempt} />
+                  <RadarLoader key={loadingKind} repoLabel={lastAttempt} mode={loadingKind} />
                 </motion.section>
+              )}
+
+              {/* Developer Profile Vastu Studio View */}
+              {profileAnalysis && !analysis && !isLoading && (
+                <motion.div
+                  key={`profile-${profileAnalysis.profile.login}`}
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                >
+                  <Suspense fallback={<SectionSkeleton height="h-[620px]" />}>
+                    <ProfileWorkspace
+                      analysis={profileAnalysis}
+                      activeTab={profileTab}
+                      onChangeTab={setProfileTab}
+                      selectedTemplate={selectedTemplate}
+                      onSelectTemplate={handleSelectTemplate}
+                      roastOpen={roastOpen}
+                      onToggleRoast={() => setRoastOpen((open) => !open)}
+                      isDeepScanning={isDeepScanning}
+                      onRunDeepScan={() => void handleRunDeepScan()}
+                      onCopyShareLink={() => void handleCopyShareLink()}
+                      exportTrigger={exportTrigger}
+                    />
+                  </Suspense>
+                </motion.div>
               )}
 
               {/* Report View */}
@@ -681,8 +923,14 @@ export default function App() {
                       vastu={analysis.vastu}
                       totalFiles={analysis.totalFiles}
                       lockfiles={analysis.lockfiles}
+                      repoFullName={analysis.metadata.fullName}
+                      ownerLogin={analysis.metadata.owner}
+                      ownerAvatarDataUrl={analysis.metadata.ownerAvatarDataUrl}
+                      ownerAvatarUrl={analysis.metadata.ownerAvatarUrl}
                       roastOpen={roastOpen}
                       onToggleRoast={() => setRoastOpen((open) => !open)}
+                      onInspectFilePath={handleInspectFilePath}
+                      onPinRoast={setFeaturedRoast}
                       activeZone={activeZone}
                       onSelectZone={setActiveZone}
                     />
@@ -803,7 +1051,9 @@ export default function App() {
 
                   <Suspense fallback={<SectionSkeleton height="h-72" />}>
                     <ReportCard
+                      key={analysis.metadata.fullName}
                       analysis={analysis}
+                      featuredRoast={featuredRoast}
                       onCopyShareLink={() => void handleCopyShareLink()}
                     />
                   </Suspense>
@@ -846,14 +1096,23 @@ export default function App() {
               open={paletteOpen}
               onOpenChange={setPaletteOpen}
               analysis={analysis}
+              profileAnalysis={profileAnalysis}
               recentAudits={recentAudits}
               roastOpen={roastOpen}
               onSelectRepo={(repo) => {
-                setQuery(repo)
-                void runAnalysis(repo)
+                const cleaned = repo.replace(/^@+/, '')
+                setQuery(cleaned)
+                void runAnalysis(cleaned, { modeOverride: 'auto' })
               }}
               onSelectFile={handleInspectFile}
               onSwitchTab={setActiveTab}
+              onSwitchProfileTab={setProfileTab}
+              onSelectTemplate={handleSelectTemplate}
+              onExportProfileCard={() => {
+                setProfileTab('templates')
+                setExportTrigger((n) => n + 1)
+              }}
+              onRunDeepScan={() => void handleRunDeepScan()}
               onToggleRoast={() => setRoastOpen((open) => !open)}
               onCopyShareLink={() => void handleCopyShareLink()}
               onClearZoneFilter={() => setActiveZone(null)}

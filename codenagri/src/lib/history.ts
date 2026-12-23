@@ -34,6 +34,8 @@ export function saveRecentAudit(entry: {
   fullName: string
   score: number
   verdictTone: VerdictTone
+  kind?: 'repo' | 'profile'
+  avatarUrl?: string
 }): RecentAudit[] {
   const existing = loadRecentAudits()
   const lower = entry.fullName.toLowerCase()
@@ -43,6 +45,8 @@ export function saveRecentAudit(entry: {
       score: entry.score,
       verdictTone: entry.verdictTone,
       auditedAt: Date.now(),
+      kind: entry.kind,
+      avatarUrl: entry.avatarUrl,
     },
     ...existing.filter((item) => item.fullName.toLowerCase() !== lower),
   ].slice(0, MAX_ITEMS)

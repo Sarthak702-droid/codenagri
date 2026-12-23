@@ -1,52 +1,70 @@
 import { useMemo, useState } from 'react'
 import { Command } from 'cmdk'
 import {
+  Activity,
   BarChart3,
   Clock,
+  Code2,
+  Download,
   FileCode2,
   Flame,
   FolderTree,
   Link2,
   Map as MapIcon,
+  RefreshCw,
   Search,
   Sparkles,
   Table2,
   X,
 } from 'lucide-react'
 import type {
+  DeveloperAnalysis,
   FileEntry,
+  ProfileTemplateId,
+  ProfileWorkspaceTab,
   RecentAudit,
   RepoAnalysis,
   WorkspaceTab,
 } from '../types/repo'
 import { ZONE_META, formatKb } from '../lib/zones'
+import { PROFILE_TEMPLATES } from './templates/templateUtils'
 
 interface CommandPaletteProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   analysis: RepoAnalysis | null
+  profileAnalysis?: DeveloperAnalysis | null
   recentAudits: RecentAudit[]
   roastOpen: boolean
   onSelectRepo: (repo: string) => void
   onSelectFile: (file: FileEntry) => void
   onSwitchTab: (tab: WorkspaceTab) => void
+  onSwitchProfileTab?: (tab: ProfileWorkspaceTab) => void
+  onSelectTemplate?: (template: ProfileTemplateId) => void
+  onExportProfileCard?: () => void
+  onRunDeepScan?: () => void
   onToggleRoast: () => void
   onCopyShareLink: () => void
   onClearZoneFilter: () => void
 }
 
-const PRESETS = ['facebook/react', 'vercel/next.js', 'lodash/lodash'] as const
+const PRESETS = ['Sarthak702-droid', 'torvalds', 'facebook/react', 'lodash/lodash'] as const
 const MAX_FILE_RESULTS = 40
 
 export function CommandPalette({
   open,
   onOpenChange,
   analysis,
+  profileAnalysis = null,
   recentAudits,
   roastOpen,
   onSelectRepo,
   onSelectFile,
   onSwitchTab,
+  onSwitchProfileTab,
+  onSelectTemplate,
+  onExportProfileCard,
+  onRunDeepScan,
   onToggleRoast,
   onCopyShareLink,
   onClearZoneFilter,
@@ -130,7 +148,9 @@ export function CommandPalette({
           placeholder={
             analysis
               ? `Search ${analysis.totalFiles.toLocaleString()} files or jump to an action...`
-              : 'Jump to a preset repo or recent audit...'
+              : profileAnalysis
+                ? `Search @${profileAnalysis.profile.login}'s repos, templates, or actions...`
+                : 'Enter a GitHub username, preset repo, or recent audit...'
           }
           className="w-full bg-transparent font-mono text-sm text-zinc-100 placeholder:text-zinc-500 focus:outline-none"
         />
@@ -180,6 +200,102 @@ export function CommandPalette({
               )
             })}
           </Command.Group>
+        )}
+
+        {/* Profile Actions */}
+        {profileAnalysis && !analysis && (
+          <>
+            <Command.Group heading="Profile Studio">
+              {onSwitchProfileTab && matchesText('templates studio card png export') && (
+                <Command.Item
+                  value="profile-tab-templates"
+                  onSelect={() => runAndClose(() => onSwitchProfileTab('templates'))}
+                  className="flex cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs text-zinc-200 transition"
+                >
+                  <Sparkles className="h-3.5 w-3.5 text-emerald-400" />
+                  <span className="flex-1">Open Templates Studio</span>
+                  <kbd className="rounded border border-white/10 bg-white/[0.05] px-1.5 py-0.5 font-mono text-[10px] text-zinc-400">1</kbd>
+                </Command.Item>
+              )}
+              {onSwitchProfileTab && matchesText('languages work projects treemap') && (
+                <Command.Item
+                  value="profile-tab-languages"
+                  onSelect={() => runAndClose(() => onSwitchProfileTab('languages'))}
+                  className="flex cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs text-zinc-200 transition"
+                >
+                  <Code2 className="h-3.5 w-3.5 text-blue-400" />
+                  <span className="flex-1">Languages &amp; Shipped Work</span>
+                  <kbd className="rounded border border-white/10 bg-white/[0.05] px-1.5 py-0.5 font-mono text-[10px] text-zinc-400">2</kbd>
+                </Command.Item>
+              )}
+              {onSwitchProfileTab && matchesText('commits kpis activity pulse') && (
+                <Command.Item
+                  value="profile-tab-commits"
+                  onSelect={() => runAndClose(() => onSwitchProfileTab('commits'))}
+                  className="flex cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs text-zinc-200 transition"
+                >
+                  <Activity className="h-3.5 w-3.5 text-amber-400" />
+                  <span className="flex-1">Commits &amp; KPIs</span>
+                  <kbd className="rounded border border-white/10 bg-white/[0.05] px-1.5 py-0.5 font-mono text-[10px] text-zinc-400">3</kbd>
+                </Command.Item>
+              )}
+              {onExportProfileCard && matchesText('download export png card image') && (
+                <Command.Item
+                  value="profile-export-png"
+                  onSelect={() => runAndClose(onExportProfileCard)}
+                  className="flex cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs text-zinc-200 transition"
+                >
+                  <Download className="h-3.5 w-3.5 text-emerald-400" />
+                  <span className="flex-1">Export Current Template (2× PNG)</span>
+                </Command.Item>
+              )}
+              {onRunDeepScan && !profileAnalysis.deepScanCompleted && matchesText('deep commit scan fetch history') && (
+                <Command.Item
+                  value="profile-deep-scan"
+                  onSelect={() => runAndClose(onRunDeepScan)}
+                  className="flex cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs text-zinc-200 transition"
+                >
+                  <RefreshCw className="h-3.5 w-3.5 text-amber-400" />
+                  <span className="flex-1">Run Deep Commit Scan (+6 calls)</span>
+                </Command.Item>
+              )}
+              {matchesText('copy shareable link url') && (
+                <Command.Item
+                  value="profile-copy-link"
+                  onSelect={() => runAndClose(onCopyShareLink)}
+                  className="flex cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs text-zinc-200 transition"
+                >
+                  <Link2 className="h-3.5 w-3.5 text-emerald-400" />
+                  <span className="flex-1">Copy Profile Share Link</span>
+                </Command.Item>
+              )}
+            </Command.Group>
+
+            {onSelectTemplate && (
+              <Command.Group heading="Switch Template">
+                {PROFILE_TEMPLATES.filter((t) => matchesText(`${t.name} ${t.subtitle} template`)).map((tpl) => (
+                  <Command.Item
+                    key={tpl.id}
+                    value={`template-${tpl.id}`}
+                    onSelect={() =>
+                      runAndClose(() => {
+                        onSelectTemplate(tpl.id)
+                        onSwitchProfileTab?.('templates')
+                      })
+                    }
+                    className="flex cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs text-zinc-200 transition"
+                  >
+                    <span
+                      className="h-2.5 w-2.5 rounded-sm border border-white/20"
+                      style={{ backgroundColor: tpl.swatchAccent }}
+                    />
+                    <span className="flex-1">{tpl.name}</span>
+                    <span className="text-[10px] text-zinc-500">{tpl.subtitle}</span>
+                  </Command.Item>
+                ))}
+              </Command.Group>
+            )}
+          </>
         )}
 
         {/* Actions */}

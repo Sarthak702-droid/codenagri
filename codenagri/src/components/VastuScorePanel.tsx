@@ -13,13 +13,20 @@ import {
 import { ZONE_META, ZONE_ORDER, formatKb } from '../lib/zones'
 import type { LockfileEntry, VastuReport, VerdictTone, ZoneId } from '../types/repo'
 import { SpotlightCard } from './SpotlightCard'
+import { RoastStage } from './RoastStage'
 
 interface VastuScorePanelProps {
   vastu: VastuReport
   totalFiles: number
   lockfiles: LockfileEntry[]
+  repoFullName: string
+  ownerLogin: string
+  ownerAvatarDataUrl?: string
+  ownerAvatarUrl?: string
   roastOpen: boolean
   onToggleRoast: () => void
+  onInspectFilePath?: (path: string) => void
+  onPinRoast?: (text: string) => void
   activeZone: ZoneId | null
   onSelectZone: (zone: ZoneId | null) => void
 }
@@ -35,20 +42,20 @@ const TONE_STYLES: Record<
 > = {
   emerald: {
     stroke: '#10B981',
-    glow: 'drop-shadow(0 0 12px rgba(16, 185, 129, 0.45))',
-    badge: 'bg-emerald-500/15 border-emerald-500/35 text-emerald-300',
+    glow: 'none',
+    badge: 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300',
     text: 'text-emerald-400',
   },
   gold: {
     stroke: '#F59E0B',
-    glow: 'drop-shadow(0 0 12px rgba(245, 158, 11, 0.45))',
-    badge: 'bg-amber-500/15 border-amber-500/35 text-amber-300',
+    glow: 'none',
+    badge: 'bg-amber-500/10 border-amber-500/30 text-amber-300',
     text: 'text-amber-400',
   },
   crimson: {
     stroke: '#EF4444',
-    glow: 'drop-shadow(0 0 12px rgba(239, 68, 68, 0.45))',
-    badge: 'bg-red-500/15 border-red-500/35 text-red-300',
+    glow: 'none',
+    badge: 'bg-red-500/10 border-red-500/30 text-red-300',
     text: 'text-red-400',
   },
 }
@@ -62,8 +69,14 @@ export function VastuScorePanel({
   vastu,
   totalFiles,
   lockfiles,
+  repoFullName,
+  ownerLogin,
+  ownerAvatarDataUrl,
+  ownerAvatarUrl,
   roastOpen,
   onToggleRoast,
+  onInspectFilePath,
+  onPinRoast,
   activeZone,
   onSelectZone,
 }: VastuScorePanelProps) {
@@ -105,7 +118,6 @@ export function VastuScorePanel({
                 initial={{ strokeDashoffset: CIRCUMFERENCE }}
                 animate={{ strokeDashoffset: targetOffset }}
                 transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-                style={{ filter: tone.glow }}
               />
             </svg>
             <div className="absolute inset-0 flex flex-col items-center justify-center">
@@ -229,27 +241,19 @@ export function VastuScorePanel({
                   whileTap={{ scale: 0.98 }}
                   aria-pressed={isActive}
                   onClick={() => onSelectZone(isActive ? null : zoneId)}
-                  className={`flex cursor-pointer flex-col gap-1 rounded-xl border px-3.5 py-3 text-left transition ${
+                  className={`flex cursor-pointer flex-col gap-1 rounded-lg border px-3.5 py-3 text-left transition ${
                     isActive
-                      ? 'border-white/40 bg-white/[0.1] shadow-lg'
+                      ? 'border-white/35 bg-white/[0.08]'
                       : isDimmed
                         ? 'border-white/[0.05] bg-white/[0.015] opacity-55 hover:opacity-95'
-                        : 'border-white/[0.08] bg-white/[0.03] hover:border-white/20 hover:bg-white/[0.06]'
+                        : 'border-white/[0.08] bg-white/[0.025] hover:border-white/20 hover:bg-white/[0.05]'
                   }`}
-                  style={
-                    isActive
-                      ? { boxShadow: `0 0 20px ${meta.color}28` }
-                      : undefined
-                  }
                 >
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex min-w-0 items-center gap-2">
                       <span
-                        className="h-2.5 w-2.5 shrink-0 rounded-full"
-                        style={{
-                          backgroundColor: meta.color,
-                          boxShadow: `0 0 8px ${meta.color}66`,
-                        }}
+                        className="h-2 w-2 shrink-0 rounded-[2px]"
+                        style={{ backgroundColor: meta.color }}
                       />
                       <span className="truncate text-xs font-medium text-zinc-200">
                         {meta.shortLabel}
@@ -340,7 +344,7 @@ export function VastuScorePanel({
         </div>
       </div>
 
-      {/* Smoothly Revealed Roast Drawer */}
+      {/* Smoothly Revealed Interactive Roast Stage */}
       <AnimatePresence initial={false}>
         {roastOpen ? (
           <motion.div
@@ -351,30 +355,17 @@ export function VastuScorePanel({
             transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
             className="overflow-hidden"
           >
-            <div className="rounded-xl border border-amber-500/25 bg-amber-500/[0.06] p-4">
-              <div className="mb-3 flex items-center gap-2">
-                <Flame className="h-4 w-4 shrink-0 text-amber-400" />
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-amber-300">
-                  Architectural Vastu Roast
-                </h3>
-              </div>
-              <ul className="space-y-2.5">
-                {vastu.roasts.map((line, index) => (
-                  <motion.li
-                    key={`${index}-${line.slice(0, 24)}`}
-                    initial={{ opacity: 0, x: -6 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: index * 0.06, duration: 0.2 }}
-                    className="flex items-start gap-2.5 text-sm leading-relaxed text-zinc-200"
-                  >
-                    <span className="mt-0.5 shrink-0 font-mono text-[11px] text-amber-400/90">
-                      0{index + 1}
-                    </span>
-                    <span>{line}</span>
-                  </motion.li>
-                ))}
-              </ul>
-            </div>
+            <RoastStage
+              items={vastu.roastItems}
+              targetLabel={repoFullName}
+              ownerLogin={ownerLogin}
+              avatarDataUrl={ownerAvatarDataUrl}
+              avatarUrl={ownerAvatarUrl}
+              verdictTone={vastu.verdictTone}
+              score={vastu.score}
+              onInspectFilePath={onInspectFilePath}
+              onPinRoast={onPinRoast}
+            />
           </motion.div>
         ) : null}
       </AnimatePresence>

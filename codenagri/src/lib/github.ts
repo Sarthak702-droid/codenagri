@@ -7,13 +7,14 @@ import type {
   TreemapNode,
 } from '../types/repo';
 import { analyzeVastu } from './vastu';
+import { fetchAvatarDataUrl } from './avatar';
 import { classifyFile, getFolderDepth } from './zones';
 
 const GITHUB_API_BASE = 'https://api.github.com';
 const MAX_TREEMAP_LEAVES = 250;
 const GIANT_CONFIG_BYTES = 20 * 1024;
 const REQUEST_TIMEOUT_MS = 25_000;
-const SESSION_CACHE_PREFIX = 'codenagri.analysis.v1:';
+const SESSION_CACHE_PREFIX = 'codenagri.analysis.v3:';
 const SESSION_CACHE_TTL_MS = 30 * 60 * 1000; // 30 minutes
 const SESSION_CACHE_MAX_BYTES = 1_500_000; // ~1.5 MB safety cap
 const SEGMENT_RE = /^[A-Za-z0-9._-]+$/;
@@ -116,6 +117,7 @@ interface GitHubRepoResponse {
   html_url?: string;
   owner?: {
     login?: string;
+    avatar_url?: string;
   };
 }
 
@@ -173,7 +175,10 @@ function readSessionCache(cacheKey: string): RepoAnalysis | null {
       !envelope ||
       typeof envelope.savedAt !== 'number' ||
       Date.now() - envelope.savedAt > SESSION_CACHE_TTL_MS ||
-      !envelope.analysis?.metadata?.fullName
+      !envelope.analysis?.metadata?.fullName ||
+      !envelope.analysis.metadata.ownerAvatarUrl ||
+      !envelope.analysis.metadata.ownerAvatarDataUrl ||
+      !Array.isArray(envelope.analysis.vastu?.roastItems)
     ) {
       window.sessionStorage.removeItem(`${SESSION_CACHE_PREFIX}${cacheKey}`);
       return null;
@@ -651,8 +656,20 @@ export async function fetchRepoAnalysis(
     });
   }
 
+  const ownerLogin = repoData.owner?.login ?? owner;
+  const ownerAvatarUrl = repoData.owner?.avatar_url ?? '';
+  const ownerAvatarDataUrl = await fetchAvatarDataUrl(
+    ownerAvatarUrl,
+    ownerLogin,
+    null,
+    options?.signal,
+  ).catch((err) => {
+    if (isAbortError(err)) throw err;
+    return undefined;
+  });
+
   const metadata: RepoMetadata = {
-    owner: repoData.owner?.login ?? owner,
+    owner: ownerLogin,
     repo: repoData.name ?? repo,
     fullName: repoData.full_name ?? `${owner}/${repo}`,
     defaultBranch: repoData.default_branch,
@@ -662,6 +679,8 @@ export async function fetchRepoAnalysis(
         : 0,
     description: repoData.description ?? null,
     htmlUrl: repoData.html_url ?? `https://github.com/${owner}/${repo}`,
+    ownerAvatarUrl: ownerAvatarUrl || undefined,
+    ownerAvatarDataUrl,
   };
 
   if (!metadata.defaultBranch) {

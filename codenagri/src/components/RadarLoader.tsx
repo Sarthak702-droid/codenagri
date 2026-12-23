@@ -3,9 +3,10 @@ import { Check, Loader2 } from 'lucide-react'
 
 interface RadarLoaderProps {
   repoLabel: string | null
+  mode?: 'repo' | 'profile'
 }
 
-const SCAN_STEPS = [
+const REPO_SCAN_STEPS = [
   'Fetching repository metadata',
   'Reading recursive git tree',
   'Filtering binary and asset bloat',
@@ -13,22 +14,31 @@ const SCAN_STEPS = [
   'Building plot layout',
 ] as const
 
-export function RadarLoader({ repoLabel }: RadarLoaderProps) {
+const PROFILE_SCAN_STEPS = [
+  'Fetching GitHub profile & avatar',
+  'Surveying public repositories',
+  'Reading recent commit activity',
+  'Mapping languages & shipped work',
+  'Generating Developer Vastu KPIs',
+] as const
+
+export function RadarLoader({ repoLabel, mode = 'repo' }: RadarLoaderProps) {
   const [activeStep, setActiveStep] = useState(0)
+  const steps = mode === 'profile' ? PROFILE_SCAN_STEPS : REPO_SCAN_STEPS
 
   useEffect(() => {
     const timer = window.setInterval(() => {
-      setActiveStep((prev) => Math.min(SCAN_STEPS.length - 1, prev + 1))
-    }, 650)
+      setActiveStep((prev) => Math.min(steps.length - 1, prev + 1))
+    }, 620)
     return () => window.clearInterval(timer)
-  }, [])
+  }, [steps.length])
 
   return (
     <div className="mx-auto w-full max-w-lg rounded-2xl border border-white/[0.08] bg-[#0E0E11] p-7">
       <div className="flex items-center justify-between gap-4">
         <div className="min-w-0">
           <p className="text-[11px] font-medium uppercase tracking-[0.1em] text-zinc-500">
-            Auditing repository
+            {mode === 'profile' ? 'Auditing developer profile' : 'Auditing repository'}
           </p>
           {repoLabel && (
             <p className="mt-1 truncate font-mono text-base font-medium text-zinc-100">
@@ -45,7 +55,7 @@ export function RadarLoader({ repoLabel }: RadarLoaderProps) {
       </div>
 
       <ul className="mt-5 space-y-2.5">
-        {SCAN_STEPS.map((label, idx) => {
+        {steps.map((label, idx) => {
           const done = idx < activeStep
           const current = idx === activeStep
           return (

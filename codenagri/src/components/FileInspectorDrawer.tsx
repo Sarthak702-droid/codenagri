@@ -224,7 +224,6 @@ export function FileInspectorDrawer({
                   style={{
                     width: `${meterPct}%`,
                     backgroundColor: meta.color,
-                    boxShadow: `0 0 12px ${meta.color}88`,
                   }}
                 />
               </div>

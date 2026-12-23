@@ -1,67 +1,104 @@
 import { useEffect, useRef, useState } from 'react'
 import { toPng } from 'html-to-image'
 import { toast } from 'sonner'
-import {
-  AlertCircle,
-  Check,
-  Download,
-  Link2,
-  Loader2,
-  Map,
-  Quote,
-  ShieldCheck,
-  Star,
-} from 'lucide-react'
+import { AlertCircle, Check, Download, Link2, Loader2 } from 'lucide-react'
 import { ZONE_META, ZONE_ORDER, formatStarCount } from '../lib/zones'
+import { buildInitialsSvgDataUrl, resolveBestAvatarSrc } from '../lib/avatar'
 import { celebrateCardExport } from '../lib/celebrate'
 import type { RepoAnalysis, VerdictTone } from '../types/repo'
 import { SpotlightCard } from './SpotlightCard'
 
 interface ReportCardProps {
   analysis: RepoAnalysis
+  featuredRoast?: string | null
   onCopyShareLink: () => void
 }
 
 type ExportStatus = 'idle' | 'exporting' | 'downloaded' | 'error'
+type CardTheme = 'obsidian' | 'paper' | 'mono'
 
-const TONE_PALETTE: Record<
-  VerdictTone,
+const CURRENT_YEAR = new Date().getFullYear()
+
+const THEME_META: ReadonlyArray<{ id: CardTheme; label: string }> = [
+  { id: 'obsidian', label: 'Obsidian' },
+  { id: 'paper', label: 'Paper' },
+  { id: 'mono', label: 'Mono' },
+]
+
+const TONE_COLOR: Record<VerdictTone, { dark: string; light: string }> = {
+  emerald: { dark: '#10B981', light: '#059669' },
+  gold: { dark: '#F59E0B', light: '#B45309' },
+  crimson: { dark: '#EF4444', light: '#B91C1C' },
+}
+
+const THEME_TOKENS: Record<
+  CardTheme,
   {
-    accent: string
-    glow: string
-    badgeBg: string
-    badgeBorder: string
-    badgeText: string
+    bg: string
+    border: string
+    rule: string
+    ink: string
+    muted: string
+    subtle: string
+    barBg: string
+    noteBg: string
+    markBg: string
+    markBorder: string
+    isLight: boolean
   }
 > = {
-  emerald: {
-    accent: '#10B981',
-    glow: 'rgba(16, 185, 129, 0.22)',
-    badgeBg: 'rgba(16, 185, 129, 0.14)',
-    badgeBorder: 'rgba(16, 185, 129, 0.42)',
-    badgeText: '#6EE7B7',
+  obsidian: {
+    bg: '#0C0C0E',
+    border: 'rgba(255,255,255,0.12)',
+    rule: 'rgba(255,255,255,0.09)',
+    ink: '#FAFAFA',
+    muted: '#A1A1AA',
+    subtle: '#71717A',
+    barBg: 'rgba(255,255,255,0.06)',
+    noteBg: 'rgba(255,255,255,0.025)',
+    markBg: '#141418',
+    markBorder: 'rgba(255,255,255,0.14)',
+    isLight: false,
   },
-  gold: {
-    accent: '#F59E0B',
-    glow: 'rgba(245, 158, 11, 0.22)',
-    badgeBg: 'rgba(245, 158, 11, 0.14)',
-    badgeBorder: 'rgba(245, 158, 11, 0.42)',
-    badgeText: '#FCD34D',
+  paper: {
+    bg: '#FAF9F6',
+    border: '#D6D3CD',
+    rule: '#E4E2DC',
+    ink: '#111110',
+    muted: '#52524E',
+    subtle: '#787771',
+    barBg: '#EAE8E3',
+    noteBg: '#F2F1EC',
+    markBg: '#141414',
+    markBorder: '#141414',
+    isLight: true,
   },
-  crimson: {
-    accent: '#EF4444',
-    glow: 'rgba(239, 68, 68, 0.22)',
-    badgeBg: 'rgba(239, 68, 68, 0.14)',
-    badgeBorder: 'rgba(239, 68, 68, 0.42)',
-    badgeText: '#FCA5A5',
+  mono: {
+    bg: '#09090B',
+    border: 'rgba(255,255,255,0.18)',
+    rule: 'rgba(255,255,255,0.11)',
+    ink: '#FAFAFA',
+    muted: '#A1A1AA',
+    subtle: '#63636B',
+    barBg: 'rgba(255,255,255,0.08)',
+    noteBg: 'transparent',
+    markBg: '#09090B',
+    markBorder: 'rgba(255,255,255,0.22)',
+    isLight: false,
   },
 }
 
-export function ReportCard({ analysis, onCopyShareLink }: ReportCardProps) {
+export function ReportCard({
+  analysis,
+  featuredRoast = null,
+  onCopyShareLink,
+}: ReportCardProps) {
   const cardRef = useRef<HTMLDivElement | null>(null)
   const resetTimerRef = useRef<number | null>(null)
   const [status, setStatus] = useState<ExportStatus>('idle')
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
+  const [theme, setTheme] = useState<CardTheme>('obsidian')
+  const [avatarStep, setAvatarStep] = useState<0 | 1 | 2>(0)
 
   useEffect(() => {
     return () => {
@@ -71,14 +108,32 @@ export function ReportCard({ analysis, onCopyShareLink }: ReportCardProps) {
     }
   }, [])
 
-  const palette = TONE_PALETTE[analysis.vastu.verdictTone]
+  const t = THEME_TOKENS[theme]
+  const accent =
+    theme === 'mono'
+      ? '#FAFAFA'
+      : t.isLight
+        ? TONE_COLOR[analysis.vastu.verdictTone].light
+        : TONE_COLOR[analysis.vastu.verdictTone].dark
+  const totalFiles = Math.max(1, analysis.totalFiles)
   const topRoast =
-    analysis.vastu.roasts[0] ??
+    featuredRoast ||
+    analysis.vastu.roastItems?.[0]?.lines.brutal ||
+    analysis.vastu.roasts[0] ||
     'Balanced plots, calm corridors, and minimal traffic at peak hours.'
+  const avatarSrc =
+    avatarStep === 0
+      ? resolveBestAvatarSrc(
+          analysis.metadata.ownerAvatarDataUrl,
+          analysis.metadata.ownerAvatarUrl,
+          analysis.metadata.owner,
+        )
+      : avatarStep === 1 && analysis.metadata.ownerAvatarUrl
+        ? analysis.metadata.ownerAvatarUrl
+        : buildInitialsSvgDataUrl(analysis.metadata.owner)
 
   const handleDownload = async () => {
     if (!cardRef.current || status === 'exporting') return
-
     if (resetTimerRef.current !== null) {
       window.clearTimeout(resetTimerRef.current)
       resetTimerRef.current = null
@@ -90,11 +145,11 @@ export function ReportCard({ analysis, onCopyShareLink }: ReportCardProps) {
     try {
       const dataUrl = await toPng(cardRef.current, {
         pixelRatio: 2,
-        backgroundColor: '#09090B',
+        backgroundColor: t.bg,
         cacheBust: true,
       })
 
-      const filename = `${analysis.metadata.owner}-${analysis.metadata.repo}-codenagri.png`
+      const filename = `${analysis.metadata.owner}-${analysis.metadata.repo}-${theme}-codenagri.png`
       const link = document.createElement('a')
       link.download = filename
       link.href = dataUrl
@@ -105,9 +160,7 @@ export function ReportCard({ analysis, onCopyShareLink }: ReportCardProps) {
       setStatus('downloaded')
       celebrateCardExport()
       toast.success(`Saved ${filename}`)
-      resetTimerRef.current = window.setTimeout(() => {
-        setStatus('idle')
-      }, 2500)
+      resetTimerRef.current = window.setTimeout(() => setStatus('idle'), 2400)
     } catch {
       setStatus('error')
       setErrorMsg('Could not generate the PNG card in this browser. Please try again.')
@@ -116,24 +169,50 @@ export function ReportCard({ analysis, onCopyShareLink }: ReportCardProps) {
   }
 
   return (
-    <SpotlightCard className="rounded-2xl p-5 sm:p-6">
+    <SpotlightCard className="rounded-xl p-5 sm:p-6">
+      {/* Clean Flat Toolbar */}
       <div className="mb-5 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h2 className="text-base font-semibold text-zinc-100">
-            Shareable Vastu Report Card
+          <h2 className="text-sm font-semibold tracking-tight text-zinc-100 sm:text-base">
+            Report Card
           </h2>
-          <p className="mt-0.5 text-xs text-zinc-400">
-            Export a crisp 2× PNG snapshot or share a direct deep link to this audit.
+          <p className="mt-0.5 text-xs text-zinc-500">
+            Flat architectural print snapshot · exports at 2× PNG with owner avatar.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 shrink-0">
+        <div className="flex flex-wrap items-center gap-2">
+          {/* Segmented Theme Picker */}
+          <div
+            role="group"
+            aria-label="Card theme"
+            className="inline-flex items-center rounded-md border border-white/[0.1] bg-[#09090B] p-0.5"
+          >
+            {THEME_META.map((item) => {
+              const active = theme === item.id
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setTheme(item.id)}
+                  className={`cursor-pointer rounded-[4px] px-2.5 py-1 text-xs font-medium transition ${
+                    active
+                      ? 'bg-white/[0.12] text-zinc-100'
+                      : 'text-zinc-500 hover:text-zinc-200'
+                  }`}
+                >
+                  {item.label}
+                </button>
+              )
+            })}
+          </div>
+
           <button
             type="button"
             onClick={onCopyShareLink}
-            className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/[0.05] px-3.5 py-2.5 text-xs font-medium text-zinc-200 transition hover:bg-white/10 hover:text-white"
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-white/[0.12] bg-transparent px-3 py-1.5 text-xs font-medium text-zinc-300 transition hover:border-white/25 hover:text-white"
           >
-            <Link2 className="h-3.5 w-3.5 text-emerald-400" />
+            <Link2 className="h-3.5 w-3.5 text-zinc-400" />
             <span>Copy Link</span>
           </button>
 
@@ -141,163 +220,266 @@ export function ReportCard({ analysis, onCopyShareLink }: ReportCardProps) {
             type="button"
             onClick={() => void handleDownload()}
             disabled={status === 'exporting'}
-            className={`inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all disabled:cursor-not-allowed disabled:opacity-65 ${
+            className={`inline-flex cursor-pointer items-center gap-1.5 rounded-md px-3.5 py-1.5 text-xs font-semibold transition disabled:cursor-not-allowed disabled:opacity-60 ${
               status === 'downloaded'
-                ? 'border border-emerald-400/50 bg-emerald-500/20 text-emerald-300'
-                : 'border border-white/20 bg-zinc-100 text-zinc-950 shadow-[0_6px_24px_rgba(255,255,255,0.12)] hover:bg-white'
+                ? 'border border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
+                : 'bg-[#FAFAFA] text-[#09090B] hover:bg-zinc-200'
             }`}
           >
             {status === 'exporting' ? (
               <>
-                <Loader2 className="h-4 w-4 animate-spin" />
-                <span>Exporting PNG...</span>
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                <span>Exporting…</span>
               </>
             ) : status === 'downloaded' ? (
               <>
-                <Check className="h-4 w-4" />
-                <span>Downloaded!</span>
+                <Check className="h-3.5 w-3.5" />
+                <span>Saved</span>
               </>
             ) : (
               <>
-                <Download className="h-4 w-4" />
-                <span>Download Vastu Card</span>
+                <Download className="h-3.5 w-3.5" />
+                <span>Download PNG</span>
               </>
             )}
           </button>
         </div>
       </div>
 
-      {status === 'error' && errorMsg ? (
+      {status === 'error' && errorMsg && (
         <div
           role="alert"
-          className="mb-4 flex items-center gap-2 rounded-xl border border-red-500/30 bg-red-500/10 px-3.5 py-2.5 text-xs text-red-200"
+          className="mb-4 flex items-center gap-2 rounded-md border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-200"
         >
           <AlertCircle className="h-4 w-4 shrink-0 text-red-400" />
           <span>{errorMsg}</span>
         </div>
-      ) : null}
+      )}
 
-      {/* Exportable Card Surface: flat, studio-printed, NO backdrop-filter or cross-origin images */}
+      {/* Exportable Surface — zero radial glows, zero box soup, pure Swiss grid */}
       <div className="overflow-x-auto py-1">
         <div
           ref={cardRef}
-          className="relative mx-auto w-full min-w-[320px] max-w-[760px] overflow-hidden rounded-2xl border p-6 sm:p-8"
+          className="mx-auto w-full min-w-[320px] max-w-[780px] overflow-hidden rounded-lg border p-6 sm:p-8"
           style={{
-            backgroundColor: '#09090B',
-            borderColor: 'rgba(255, 255, 255, 0.14)',
-            backgroundImage: `radial-gradient(circle at 88% 14%, ${palette.glow}, transparent 42%), radial-gradient(circle at 12% 90%, rgba(16, 185, 129, 0.1), transparent 44%), linear-gradient(155deg, rgba(24, 24, 27, 0.96) 0%, rgba(9, 9, 11, 1) 100%)`,
+            backgroundColor: t.bg,
+            borderColor: t.border,
+            color: t.ink,
+            fontFamily:
+              theme === 'mono'
+                ? '"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace'
+                : 'Inter, ui-sans-serif, system-ui, sans-serif',
           }}
         >
-          {/* Top Brand Strip */}
-          <div className="flex items-center justify-between gap-4 border-b border-white/10 pb-5">
+          {/* Masthead */}
+          <div
+            className="flex items-center justify-between gap-4 border-b pb-4"
+            style={{ borderColor: t.rule }}
+          >
             <div className="flex items-center gap-2.5">
               <div
-                className="flex h-8 w-8 items-center justify-center rounded-lg border"
-                style={{
-                  backgroundColor: 'rgba(16, 185, 129, 0.14)',
-                  borderColor: 'rgba(16, 185, 129, 0.35)',
-                }}
+                className="grid h-5 w-5 grid-cols-2 grid-rows-2 gap-[2px] rounded-[3px] border p-[2px]"
+                style={{ backgroundColor: t.markBg, borderColor: t.markBorder }}
               >
-                <Map className="h-4 w-4" style={{ color: '#34D399' }} />
+                <span className="rounded-[0.5px]" style={{ backgroundColor: '#10B981' }} />
+                <span className="rounded-[0.5px]" style={{ backgroundColor: '#F59E0B' }} />
+                <span className="rounded-[0.5px]" style={{ backgroundColor: '#52525B' }} />
+                <span className="rounded-[0.5px]" style={{ backgroundColor: '#EF4444' }} />
               </div>
-              <div>
-                <p className="text-sm font-bold leading-none tracking-tight text-zinc-100">
-                  Code<span style={{ color: '#10B981' }}>Nagri</span>
-                </p>
-                <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.14em] text-zinc-400">
-                  Vastu &amp; Tech-Park Audit
-                </p>
-              </div>
+              <span
+                className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em]"
+                style={{ color: t.ink }}
+              >
+                CodeNagri
+              </span>
+              <span
+                className="font-mono text-[10px] uppercase tracking-[0.12em]"
+                style={{ color: t.subtle }}
+              >
+                / Repo Audit
+              </span>
             </div>
 
             <div
-              className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-xs"
-              style={{
-                backgroundColor: 'rgba(255, 255, 255, 0.05)',
-                borderColor: 'rgba(255, 255, 255, 0.12)',
-                color: '#E4E4E7',
-              }}
+              className="flex items-center gap-3 font-mono text-[10.5px]"
+              style={{ color: t.muted }}
             >
-              <Star className="h-3.5 w-3.5" style={{ color: '#F59E0B' }} />
-              <span>{formatStarCount(analysis.metadata.stars)}</span>
+              <span>{analysis.metadata.defaultBranch}</span>
+              <span style={{ color: t.subtle }}>·</span>
+              <span>{formatStarCount(analysis.metadata.stars)} stars</span>
             </div>
           </div>
 
-          {/* Repo Header + Score */}
-          <div className="mt-6 flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
-            <div className="min-w-0 flex-1">
-              <p className="truncate font-mono text-xl font-bold text-white sm:text-2xl">
-                {analysis.metadata.fullName}
-              </p>
-              {analysis.metadata.description ? (
-                <p className="mt-1.5 truncate text-sm text-zinc-400">
-                  {analysis.metadata.description}
+          {/* Hero Split: Owner Avatar + Title vs. Editorial Score Numeral */}
+          <div className="mt-6 flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
+            <div className="flex min-w-0 items-center gap-4">
+              <img
+                src={avatarSrc}
+                alt={`${analysis.metadata.owner} avatar`}
+                onError={() => setAvatarStep((prev) => (prev < 2 ? ((prev + 1) as 1 | 2) : 2))}
+                className="h-12 w-12 shrink-0 rounded-md border object-cover"
+                style={{ borderColor: t.rule }}
+              />
+              <div className="min-w-0">
+                <p
+                  className="truncate font-mono text-lg tracking-tight sm:text-2xl"
+                  style={{ color: t.muted, letterSpacing: '-0.025em' }}
+                >
+                  {analysis.metadata.owner}/
+                  <span style={{ color: t.ink, fontWeight: 600 }}>
+                    {analysis.metadata.repo}
+                  </span>
                 </p>
-              ) : (
-                <p className="mt-1.5 text-sm italic text-zinc-500">
-                  {analysis.totalFiles.toLocaleString()} source files surveyed
+                <p
+                  className="mt-1 truncate text-xs"
+                  style={{ color: t.subtle }}
+                >
+                  {analysis.metadata.description ||
+                    `${analysis.totalFiles.toLocaleString()} source files surveyed across ${analysis.vastu.maxDepth} directory levels`}
                 </p>
-              )}
-              <div
-                className="mt-3.5 inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold"
-                style={{
-                  backgroundColor: palette.badgeBg,
-                  borderColor: palette.badgeBorder,
-                  color: palette.badgeText,
-                }}
-              >
-                <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
-                <span>{analysis.vastu.verdict}</span>
+                <div className="mt-2 inline-flex items-center gap-2 text-xs font-medium">
+                  <span
+                    className="h-1.5 w-1.5 rounded-full"
+                    style={{ backgroundColor: accent }}
+                  />
+                  <span style={{ color: accent }}>{analysis.vastu.verdict}</span>
+                </div>
               </div>
             </div>
 
-            <div
-              className="min-w-[138px] shrink-0 rounded-2xl border px-5 py-4 text-center"
-              style={{
-                backgroundColor: 'rgba(255, 255, 255, 0.03)',
-                borderColor: palette.badgeBorder,
-              }}
-            >
-              <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-zinc-400">
+            <div className="shrink-0 sm:text-right">
+              <p
+                className="font-mono text-[10px] uppercase tracking-[0.14em]"
+                style={{ color: t.subtle }}
+              >
                 Vastu Score
               </p>
-              <p
-                className="mt-1 font-mono text-4xl font-bold leading-none tracking-tight"
-                style={{ color: palette.accent }}
+              <div className="mt-0.5 flex items-baseline gap-1 sm:justify-end">
+                <span
+                  className="font-mono text-5xl font-semibold leading-none sm:text-6xl"
+                  style={{
+                    color: accent,
+                    letterSpacing: '-0.05em',
+                    fontVariantNumeric: 'tabular-nums',
+                  }}
+                >
+                  {analysis.vastu.score}
+                </span>
+                <span
+                  className="font-mono text-sm"
+                  style={{ color: t.subtle }}
+                >
+                  /100
+                </span>
+              </div>
+              <div
+                className="mt-2 h-[2px] w-full overflow-hidden sm:ml-auto sm:w-28"
+                style={{ backgroundColor: t.barBg }}
               >
-                {analysis.vastu.score}
-              </p>
-              <p className="mt-1 font-mono text-xs text-zinc-400">/ 100</p>
+                <div
+                  className="h-full"
+                  style={{
+                    width: `${Math.max(2, Math.min(100, analysis.vastu.score))}%`,
+                    backgroundColor: accent,
+                  }}
+                />
+              </div>
             </div>
           </div>
 
-          {/* 4-Column Zone Breakdown */}
-          <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-            {ZONE_ORDER.map((zoneId) => {
+          {/* True Proportional Zone Distribution Bar */}
+          <div className="mt-7">
+            <div
+              className="flex h-2 w-full gap-[2px] overflow-hidden"
+              style={{ backgroundColor: t.barBg }}
+            >
+              {ZONE_ORDER.map((zoneId) => {
+                const count = analysis.vastu.zoneCounts[zoneId]
+                if (count === 0) return null
+                const pct = (count / totalFiles) * 100
+                const meta = ZONE_META[zoneId]
+                return (
+                  <div
+                    key={zoneId}
+                    style={{
+                      width: `${pct}%`,
+                      backgroundColor:
+                        theme === 'mono'
+                          ? zoneId === 'loft'
+                            ? '#FAFAFA'
+                            : zoneId === 'corporate'
+                              ? '#A1A1AA'
+                              : zoneId === 'traffic'
+                                ? '#52525B'
+                                : '#27272A'
+                          : meta.color,
+                    }}
+                  />
+                )
+              })}
+            </div>
+          </div>
+
+          {/* Hairline-Divided 4-Column Zone Index (Zero Nested Boxes) */}
+          <div
+            className="mt-3 grid grid-cols-2 border-y sm:grid-cols-4"
+            style={{ borderColor: t.rule }}
+          >
+            {ZONE_ORDER.map((zoneId, idx) => {
               const meta = ZONE_META[zoneId]
               const count = analysis.vastu.zoneCounts[zoneId]
+              const pct = Math.round((count / totalFiles) * 100)
+              const swatch =
+                theme === 'mono'
+                  ? zoneId === 'loft'
+                    ? '#FAFAFA'
+                    : zoneId === 'corporate'
+                      ? '#A1A1AA'
+                      : zoneId === 'traffic'
+                        ? '#52525B'
+                        : '#27272A'
+                  : meta.color
+
               return (
                 <div
                   key={zoneId}
-                  className="rounded-xl border px-3.5 py-3"
+                  className="py-4"
                   style={{
-                    backgroundColor: 'rgba(255, 255, 255, 0.03)',
-                    borderColor: 'rgba(255, 255, 255, 0.09)',
+                    paddingLeft: idx > 0 ? 16 : 0,
+                    paddingRight: 12,
+                    borderLeft: idx > 0 ? `1px solid ${t.rule}` : undefined,
                   }}
                 >
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-1.5">
                     <span
-                      className="h-2.5 w-2.5 shrink-0 rounded-full"
-                      style={{ backgroundColor: meta.color }}
+                      className="h-2 w-2 shrink-0 rounded-[1px]"
+                      style={{ backgroundColor: swatch }}
                     />
-                    <span className="truncate text-[11px] font-medium text-zinc-300">
+                    <span
+                      className="truncate font-mono text-[10px] uppercase tracking-[0.06em]"
+                      style={{ color: t.subtle }}
+                    >
                       {meta.shortLabel}
                     </span>
                   </div>
-                  <p className="mt-2 font-mono text-xl font-bold leading-none text-white">
-                    {count.toLocaleString()}
-                  </p>
-                  <p className="mt-1 font-mono text-[10px] text-zinc-500">
+                  <div className="mt-2 flex items-baseline gap-2">
+                    <span
+                      className="font-mono text-2xl font-semibold leading-none"
+                      style={{ color: t.ink, fontVariantNumeric: 'tabular-nums' }}
+                    >
+                      {count.toLocaleString()}
+                    </span>
+                    <span
+                      className="font-mono text-[10px]"
+                      style={{ color: t.subtle }}
+                    >
+                      {pct}%
+                    </span>
+                  </div>
+                  <p
+                    className="mt-1 font-mono text-[10px]"
+                    style={{ color: t.subtle }}
+                  >
                     {meta.rule}
                   </p>
                 </div>
@@ -305,30 +487,25 @@ export function ReportCard({ analysis, onCopyShareLink }: ReportCardProps) {
             })}
           </div>
 
-          {/* Top Roast Line */}
+          {/* Understated Editorial Audit Note (Left Rule, No Box Soup) */}
           <div
-            className="mt-6 flex items-start gap-3 rounded-xl border px-4 py-3.5"
-            style={{
-              backgroundColor: 'rgba(255, 255, 255, 0.025)',
-              borderColor: 'rgba(255, 255, 255, 0.08)',
-            }}
+            className="mt-5 border-l-2 py-1 pl-4"
+            style={{ borderColor: accent, backgroundColor: t.noteBg }}
           >
-            <Quote
-              className="mt-0.5 h-4 w-4 shrink-0"
-              style={{ color: palette.accent }}
-            />
-            <p className="text-sm leading-relaxed text-zinc-200">
-              &ldquo;{topRoast}&rdquo;
+            <p className="text-xs leading-relaxed sm:text-[13px]" style={{ color: t.muted }}>
+              {topRoast}
             </p>
           </div>
 
-          {/* Watermark Footer */}
-          <div className="mt-6 flex items-center justify-between border-t border-white/10 pt-4 font-mono text-[11px] text-zinc-500">
+          {/* Colophon Footer */}
+          <div
+            className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t pt-3.5 font-mono text-[10px] uppercase tracking-[0.08em]"
+            style={{ borderColor: t.rule, color: t.subtle }}
+          >
             <span>
-              {analysis.totalFiles.toLocaleString()} files &bull; Max depth{' '}
-              {analysis.vastu.maxDepth} &bull; {analysis.vastu.bloatedCount} bloated
+              {analysis.totalFiles.toLocaleString()} files · depth {analysis.vastu.maxDepth} · {analysis.vastu.bloatedCount} bloated · avg {analysis.vastu.avgSizeKb.toFixed(1)} kb
             </span>
-            <span className="text-zinc-400">Built with CodeNagri</span>
+            <span style={{ color: t.muted }}>codenagri / {CURRENT_YEAR}</span>
           </div>
         </div>
       </div>

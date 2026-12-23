@@ -1,0 +1,21 @@
+# Media and generated assets
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.webp
+*.svg
+*.ico
+*.heic
+*.heif
+
+*.mp4
+*.webm
+*.mov
+*.mkv
+*.avi
+*.m4v
+
+*.pdf
+
+docs/media/
