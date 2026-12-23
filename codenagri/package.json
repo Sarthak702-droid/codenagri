@@ -1,0 +1,40 @@
+{
+  "name": "codenagri",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "lint": "oxlint",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@nivo/bar": "^0.99.0",
+    "@nivo/sunburst": "^0.99.0",
+    "@nivo/treemap": "^0.99.0",
+    "@number-flow/react": "^0.6.2",
+    "@tailwindcss/vite": "^4.3.5",
+    "@tanstack/react-virtual": "^3.15.4",
+    "canvas-confetti": "^1.9.4",
+    "cmdk": "^1.1.1",
+    "framer-motion": "^15.0.3",
+    "html-to-image": "^2.2.5",
+    "lucide-react": "^1.95.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sonner": "^2.0.8",
+    "tailwindcss": "^4.3.5",
+    "vaul": "^1.1.2"
+  },
+  "devDependencies": {
+    "@types/canvas-confetti": "^1.9.0",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "oxlint": "^1.98.0",
+    "typescript": "~7.1.2",
+    "vite": "^8.4.5"
+  }
+}

@@ -1,0 +1,115 @@
+@import "tailwindcss";
+
+@theme {
+  --color-canvas: #09090B;
+  --color-surface: #101013;
+  --color-loft: #10B981;
+  --color-corporate: #F59E0B;
+  --color-traffic: #EF4444;
+  --color-bunker: #52525B;
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    background-color: #09090B;
+    color: #FAFAFA;
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100svh;
+    background-color: #09090B;
+    color: #FAFAFA;
+    font-family: var(--font-sans);
+  }
+}
+
+.glass-panel {
+  background-color: rgba(16, 16, 19, 0.82);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* Quiet architectural hover hairline (no neon smear) */
+.spotlight-card {
+  position: relative;
+  transition: border-color 0.2s ease;
+}
+
+.spotlight-card:hover {
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+/* Slim dark scrollbars for explorer & command palette */
+.dark-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
+}
+
+.dark-scroll::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.dark-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.dark-scroll::-webkit-scrollbar-thumb {
+  background-color: rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+.dark-scroll::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(255, 255, 255, 0.22);
+}
+
+/* cmdk item active state */
+[cmdk-item][data-selected='true'] {
+  background-color: rgba(255, 255, 255, 0.08);
+  color: #FAFAFA;
+}
+
+[cmdk-group-heading] {
+  font-size: 10px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #71717A;
+  padding: 8px 10px 4px;
+}
+
+/* Tabular numeric alignment for animated counters */
+number-flow-react {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle horizontal scan progress line for loader */
+@keyframes scan-line {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(300%);
+  }
+}
+
+.scan-bar {
+  animation: scan-line 1.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scan-bar {
+    animation: none;
+  }
+}
