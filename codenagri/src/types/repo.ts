@@ -2,6 +2,8 @@ export type ZoneId = 'loft' | 'corporate' | 'traffic' | 'bunker'
 
 export type VerdictTone = 'emerald' | 'gold' | 'crimson'
 
+export type AnalysisStage = 'metadata' | 'tree' | 'scoring'
+
 export interface ZoneMeta {
   id: ZoneId
   label: string
@@ -97,7 +99,7 @@ export interface VastuReport {
   roastItems: RoastItem[]
 }
 
-export type WorkspaceTab = 'map' | 'analytics' | 'explorer'
+export type WorkspaceTab = 'map' | 'analytics' | 'explorer' | 'card'
 
 export type MapMode = 'treemap' | 'sunburst'
 

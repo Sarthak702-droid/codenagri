@@ -1,4 +1,5 @@
 import type {
+  AnalysisStage,
   CommitHighlight,
   DeveloperAnalysis,
   GitHubUserProfile,
@@ -274,6 +275,7 @@ export async function fetchDeveloperAnalysis(
     deepCommitScan?: boolean
     token?: string
     signal?: AbortSignal
+    onProgress?: (stage: AnalysisStage) => void
   },
 ): Promise<DeveloperAnalysis> {
   const username = rawUsername.trim().replace(/^@+/, '')
@@ -293,6 +295,8 @@ export async function fetchDeveloperAnalysis(
 
   let apiCallsUsed = 0
   const encUser = encodeURIComponent(username)
+
+  options?.onProgress?.('metadata')
 
   // Step 1: Parallel fetch of profile, repos, and recent public events
   const [userData, reposData, eventsData] = await Promise.all([
@@ -354,6 +358,8 @@ export async function fetchDeveloperAnalysis(
 
   const langTargetCount = token ? 10 : TOP_LANG_REPOS
   const langTargets = originalSorted.slice(0, langTargetCount)
+
+  options?.onProgress?.('tree')
 
   // Step 2: Parallel avatar inline + multi-language byte breakdown for top repos
   const [avatarDataUrl] = await Promise.all([
@@ -453,6 +459,8 @@ export async function fetchDeveloperAnalysis(
     createdAt: userData.created_at ?? new Date().toISOString(),
     htmlUrl: userData.html_url ?? `https://github.com/${userData.login}`,
   }
+
+  options?.onProgress?.('scoring')
 
   const analysis = buildDeveloperAnalysis({
     profile,

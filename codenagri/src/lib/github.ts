@@ -1,4 +1,5 @@
 import type {
+  AnalysisStage,
   FileEntry,
   GitHubErrorKind,
   LockfileEntry,
@@ -582,7 +583,11 @@ async function fetchGitHubJson<T>(
 
 export async function fetchRepoAnalysis(
   rawInput: string,
-  options?: { bypassCache?: boolean; signal?: AbortSignal }
+  options?: {
+    bypassCache?: boolean;
+    signal?: AbortSignal;
+    onProgress?: (stage: AnalysisStage) => void;
+  }
 ): Promise<RepoAnalysis> {
   const parsed = parseRepoInput(rawInput);
   const inputKey = `${parsed.owner.toLowerCase()}/${parsed.repo.toLowerCase()}`;
@@ -607,6 +612,8 @@ export async function fetchRepoAnalysis(
   let repoData: GitHubRepoResponse;
   let treeData: GitHubTreeResponse;
 
+  options?.onProgress?.('metadata');
+
   if (hint) {
     // Fire both requests in parallel to eliminate the sequential waterfall.
     const guessedTreeUrl = `${GITHUB_API_BASE}/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/git/trees/${encodeURIComponent(hint.branch)}?recursive=1`;
@@ -619,8 +626,15 @@ export async function fetchRepoAnalysis(
       return null;
     });
 
+    const metaPromise = fetchGitHubJson<GitHubRepoResponse>(repoUrl, {
+      signal: options?.signal,
+    }).then((res) => {
+      options?.onProgress?.('tree');
+      return res;
+    });
+
     const [metaResult, guessedTreeResult] = await Promise.all([
-      fetchGitHubJson<GitHubRepoResponse>(repoUrl, { signal: options?.signal }),
+      metaPromise,
       treePromise,
     ]);
     repoData = metaResult;
@@ -631,6 +645,7 @@ export async function fetchRepoAnalysis(
     ) {
       treeData = guessedTreeResult;
     } else {
+      options?.onProgress?.('tree');
       const actualTreeUrl = `${GITHUB_API_BASE}/repos/${encodeURIComponent(repoData.owner?.login ?? owner)}/${encodeURIComponent(repoData.name ?? repo)}/git/trees/${encodeURIComponent(repoData.default_branch)}?recursive=1`;
       treeData = await fetchGitHubJson<GitHubTreeResponse>(actualTreeUrl, {
         treatConflictAsEmpty: true,
@@ -649,12 +664,15 @@ export async function fetchRepoAnalysis(
       );
     }
 
+    options?.onProgress?.('tree');
     const treeUrl = `${GITHUB_API_BASE}/repos/${encodeURIComponent(repoData.owner?.login ?? owner)}/${encodeURIComponent(repoData.name ?? repo)}/git/trees/${encodeURIComponent(repoData.default_branch)}?recursive=1`;
     treeData = await fetchGitHubJson<GitHubTreeResponse>(treeUrl, {
       treatConflictAsEmpty: true,
       signal: options?.signal,
     });
   }
+
+  options?.onProgress?.('scoring');
 
   const ownerLogin = repoData.owner?.login ?? owner;
   const ownerAvatarUrl = repoData.owner?.avatar_url ?? '';

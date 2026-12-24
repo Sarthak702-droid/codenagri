@@ -13,6 +13,7 @@ import {
   Map as MapIcon,
   RefreshCw,
   Search,
+  Share2,
   Sparkles,
   Table2,
   X,
@@ -113,6 +114,7 @@ export function CommandPalette({
     (matchesText('view tech-park map treemap sunburst') ||
       matchesText('view analytics charts histogram offenders') ||
       matchesText('browse all files explorer table') ||
+      matchesText('share story card png whatsapp instagram') ||
       matchesText('roast architecture hide reveal toggle') ||
       (Boolean(analysis?.vastu.largestFile) &&
         matchesText(`largest plot ${analysis?.vastu.largestFile?.name ?? ''}`)) ||
@@ -341,6 +343,20 @@ export function CommandPalette({
               </span>
               <kbd className="rounded border border-white/10 bg-white/[0.05] px-1.5 py-0.5 font-mono text-[10px] text-zinc-400">
                 3
+              </kbd>
+            </Command.Item>
+            )}
+
+            {matchesText('share story card png whatsapp instagram') && (
+            <Command.Item
+              value="tab-card"
+              onSelect={() => runAndClose(() => onSwitchTab('card'))}
+              className="flex cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs text-zinc-200 transition"
+            >
+              <Share2 className="h-3.5 w-3.5 text-[#D4FF00]" />
+              <span className="flex-1">Open 9:16 Share Story Card</span>
+              <kbd className="rounded border border-white/10 bg-white/[0.05] px-1.5 py-0.5 font-mono text-[10px] text-zinc-400">
+                4
               </kbd>
             </Command.Item>
             )}

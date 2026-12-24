@@ -1,11 +1,6 @@
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import NumberFlow from '@number-flow/react'
-import {
-  AnimatePresence,
-  motion,
-  useScroll,
-  useTransform,
-} from 'framer-motion'
+import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowUpRight } from 'lucide-react'
 import type { ZoneId } from '../types/repo'
 import { ZONE_META, ZONE_ORDER } from '../lib/zones'
@@ -128,38 +123,24 @@ export function ProductPreviewFrame({
   const [filterZone, setFilterZone] = useState<ZoneId | null>(null)
   const [activeTile, setActiveTile] = useState<PreviewTile | null>(null)
 
-  const frameRef = useRef<HTMLDivElement | null>(null)
-  const { scrollYProgress } = useScroll({
-    target: frameRef,
-    offset: ['start end', 'center center'],
-  })
-  const scale = useTransform(scrollYProgress, [0, 1], [0.965, 1])
-  const y = useTransform(scrollYProgress, [0, 1], [24, 0])
-
   const active =
     PREVIEW_DATA.find((item) => item.id === repoId) ?? PREVIEW_DATA[0]
   const inspected = activeTile ?? active.tiles[0]
   const scoreColor = getScoreDot(active.score)
 
   return (
-    <motion.div
-      ref={frameRef}
-      style={{ scale, y }}
-      className="relative mx-auto w-full"
-    >
-      <div className="overflow-hidden rounded-2xl border border-white/[0.1] bg-[#0E0E11] shadow-[0_32px_90px_rgba(0,0,0,0.65)]">
-        {/* Minimal Window Chrome */}
+    <div className="relative mx-auto w-full">
+      <div className="overflow-hidden rounded-xl border border-white/[0.12] bg-[#0E0E11]">
+        {/* Architectural Top Strip (Zero Fake Browser Chrome) */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] bg-[#121216] px-4 py-2.5">
-          <div className="flex items-center gap-3">
-            <div className="flex items-center gap-1.5" aria-hidden="true">
-              <span className="h-2.5 w-2.5 rounded-full bg-white/[0.12]" />
-              <span className="h-2.5 w-2.5 rounded-full bg-white/[0.12]" />
-              <span className="h-2.5 w-2.5 rounded-full bg-white/[0.12]" />
-            </div>
-            <span className="hidden h-3.5 w-px bg-white/[0.08] sm:block" />
-            <span className="font-mono text-[11px] text-zinc-500">
-              codenagri.app
-              <span className="text-zinc-300">/{active.fullName}</span>
+          <div className="flex items-center gap-2 font-mono text-[11px] text-zinc-500">
+            <span className="uppercase tracking-[0.12em] text-zinc-500">
+              Live Sample
+            </span>
+            <span className="text-zinc-700">/</span>
+            <span>
+              codenagri.vercel.app
+              <span className="text-zinc-200">/?repo={active.fullName}</span>
             </span>
           </div>
 
@@ -190,7 +171,7 @@ export function ProductPreviewFrame({
                         stiffness: 460,
                         damping: 36,
                       }}
-                      className="absolute inset-0 rounded-md border border-white/[0.1] bg-white/[0.06]"
+                      className="absolute inset-0 rounded-md border border-white/[0.14] bg-white/[0.07]"
                     />
                   )}
                   <span className="relative z-10">{repo.id}</span>
@@ -206,10 +187,10 @@ export function ProductPreviewFrame({
           <div className="flex flex-col justify-between border-b border-white/[0.08] p-5 lg:col-span-3 lg:border-r lg:border-b-0">
             <div>
               <div className="flex items-center justify-between">
-                <span className="text-[11px] font-medium uppercase tracking-[0.08em] text-zinc-500">
+                <span className="font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-500">
                   Vastu Score
                 </span>
-                <span className="font-mono text-[10px] text-zinc-600">
+                <span className="font-mono text-[10px] text-zinc-500">
                   {active.branch}
                 </span>
               </div>
@@ -217,12 +198,12 @@ export function ProductPreviewFrame({
               <div className="mt-2 flex items-baseline gap-1.5">
                 <NumberFlow
                   value={active.score}
-                  className="font-mono text-4xl font-semibold tracking-tight text-zinc-50"
+                  className="font-display text-4xl font-extrabold tracking-tight text-zinc-50"
                 />
                 <span className="font-mono text-sm text-zinc-500">/100</span>
               </div>
 
-              <div className="mt-2 inline-flex items-center gap-2 text-xs font-medium text-zinc-300">
+              <div className="mt-2 inline-flex items-center gap-2 text-xs font-medium text-zinc-200">
                 <span
                   className="h-2 w-2 rounded-full"
                   style={{ backgroundColor: scoreColor }}
@@ -231,7 +212,7 @@ export function ProductPreviewFrame({
               </div>
 
               {/* Quick Mono Stats */}
-              <div className="mt-5 grid grid-cols-2 gap-3 border-t border-white/[0.06] pt-4 text-xs">
+              <div className="mt-5 grid grid-cols-2 gap-3 border-t border-white/[0.08] pt-4 text-xs">
                 <div>
                   <span className="block text-[10px] uppercase tracking-wider text-zinc-500">
                     Avg size
@@ -251,7 +232,7 @@ export function ProductPreviewFrame({
               </div>
 
               {/* Clickable Zone Breakdown Filter List */}
-              <div className="mt-5 space-y-1 border-t border-white/[0.06] pt-4">
+              <div className="mt-5 space-y-1 border-t border-white/[0.08] pt-4">
                 <div className="mb-2 flex items-center justify-between text-[10px] uppercase tracking-wider text-zinc-500">
                   <span>Zones (click to filter)</span>
                   {filterZone && (
@@ -303,7 +284,7 @@ export function ProductPreviewFrame({
             <button
               type="button"
               onClick={() => onLaunchRepo(active.fullName)}
-              className="mt-6 inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-[#FAFAFA] px-3 py-2 text-xs font-medium text-[#09090B] transition hover:bg-zinc-200 active:scale-[0.98]"
+              className="mt-6 inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-[#FAFAFA] px-3 py-2 text-xs font-semibold text-[#080808] transition hover:bg-zinc-200 active:scale-[0.98]"
             >
               <span>Open full audit</span>
               <ArrowUpRight className="h-3.5 w-3.5" />
@@ -328,8 +309,8 @@ export function ProductPreviewFrame({
                 initial={{ opacity: 0.25 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0.25 }}
-                transition={{ duration: 0.2 }}
-                className="grid h-[290px] grid-cols-12 grid-rows-3 gap-[3px] rounded-xl border border-white/[0.06] bg-[#09090B] p-1.5 sm:h-[320px]"
+                transition={{ duration: 0.18 }}
+                className="grid h-[290px] grid-cols-12 grid-rows-3 gap-[3px] rounded-lg border border-white/[0.08] bg-[#080808] p-1.5 sm:h-[320px]"
               >
                 {active.tiles.map((tile) => {
                   const meta = ZONE_META[tile.zone]
@@ -342,12 +323,12 @@ export function ProductPreviewFrame({
                       type="button"
                       onMouseEnter={() => setActiveTile(tile)}
                       onClick={() => setActiveTile(tile)}
-                      className={`${tile.area} group relative flex cursor-pointer flex-col justify-between overflow-hidden rounded-[6px] p-2 text-left transition-all duration-150 ${
-                        isSelected ? 'ring-1 ring-white/80' : ''
+                      className={`${tile.area} group relative flex cursor-pointer flex-col justify-between overflow-hidden rounded-[4px] p-2 text-left transition-opacity duration-150 ${
+                        isSelected ? 'ring-1 ring-white/90' : ''
                       }`}
                       style={{
                         backgroundColor: isDimmed ? `${meta.color}24` : meta.color,
-                        opacity: isDimmed ? 0.5 : 0.92,
+                        opacity: isDimmed ? 0.5 : 0.94,
                       }}
                     >
                       <span
@@ -375,7 +356,7 @@ export function ProductPreviewFrame({
             </AnimatePresence>
 
             {/* Live Selected Tile Inspector Strip */}
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-white/[0.06] bg-white/[0.02] px-3.5 py-2 font-mono text-[11px]">
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-white/[0.08] bg-[#0B0B0E] px-3.5 py-2 font-mono text-[11px]">
               <div className="flex min-w-0 items-center gap-2">
                 <span
                   className="h-2 w-2 shrink-0 rounded-[2px]"
@@ -392,16 +373,16 @@ export function ProductPreviewFrame({
               </div>
             </div>
 
-            {/* Quiet Sample Roast Line */}
-            <p className="mt-3 border-t border-white/[0.06] pt-3 text-xs leading-relaxed text-zinc-400">
+            {/* Sample Roast Line */}
+            <p className="mt-3 border-t border-white/[0.08] pt-3 text-xs leading-relaxed text-zinc-300">
               <span className="mr-2 font-mono text-[10px] uppercase tracking-wider text-zinc-500">
-                Sample audit note
+                Sample roast
               </span>
               &ldquo;{active.roast}&rdquo;
             </p>
           </div>
         </div>
       </div>
-    </motion.div>
+    </div>
   )
 }
