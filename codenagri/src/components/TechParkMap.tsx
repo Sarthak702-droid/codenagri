@@ -166,13 +166,13 @@ export function TechParkMap({
 
       return (
         <div
-          className={`max-w-xs rounded-xl border border-white/15 bg-[#09090B]/95 px-3.5 py-2.5 text-left shadow-2xl backdrop-blur-md ${
+          className={`max-w-xs rounded-lg border border-white/15 bg-[#101013] px-3.5 py-2.5 text-left ${
             dimmed ? 'opacity-75' : ''
           }`}
         >
           <div className="mb-1.5 flex items-center gap-2">
             <span
-              className="h-2.5 w-2.5 shrink-0 rounded-full ring-1 ring-white/25"
+              className="h-2.5 w-2.5 shrink-0 rounded-[2px]"
               style={{ backgroundColor: d.color ?? meta.color }}
             />
             <span
@@ -204,7 +204,7 @@ export function TechParkMap({
 
     const fileCount = d.fileCount
     return (
-      <div className="max-w-xs rounded-xl border border-white/15 bg-[#09090B]/95 px-3.5 py-2.5 text-left shadow-2xl backdrop-blur-md">
+      <div className="max-w-xs rounded-lg border border-white/15 bg-[#101013] px-3.5 py-2.5 text-left">
         <div className="flex items-center gap-2">
           <Folder className="h-3.5 w-3.5 shrink-0 text-amber-400" />
           <span className="truncate font-mono text-xs font-semibold text-zinc-100">
@@ -233,24 +233,24 @@ export function TechParkMap({
   return (
     <SpotlightCard
       aria-label="Tech-Park Plot Map"
-      className="rounded-2xl p-4 sm:p-5"
+      className="rounded-xl p-4 sm:p-5"
     >
       {/* Top Toolbar */}
       <div className="mb-3.5 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex flex-wrap items-center gap-2.5">
-          <h2 className="text-base font-semibold tracking-tight text-zinc-100 sm:text-lg">
-            Tech-Park Plot Map
+          <h2 className="font-display text-sm font-bold tracking-tight text-zinc-100 sm:text-base">
+            Plot Map
           </h2>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-0.5 text-[11px] font-medium text-zinc-400">
+          <span className="inline-flex items-center gap-1.5 rounded-md border border-white/10 bg-[#080808] px-2.5 py-0.5 text-[11px] font-medium text-zinc-400">
             <MousePointerClick className="h-3 w-3 text-emerald-400" />
-            Click file to inspect • folder to zoom
+            Click file to inspect · folder to zoom
           </span>
         </div>
 
         {/* Mode & Layout Controls */}
         <div className="flex flex-wrap items-center gap-2">
           {/* Treemap vs Sunburst Switcher */}
-          <div className="inline-flex items-center rounded-xl border border-white/10 bg-black/30 p-0.5">
+          <div className="inline-flex items-center rounded-lg border border-white/10 bg-[#080808] p-0.5">
             {(
               [
                 { id: 'treemap', label: 'Treemap', icon: LayoutGrid },
@@ -263,7 +263,7 @@ export function TechParkMap({
                   key={id}
                   type="button"
                   onClick={() => setMapMode(id)}
-                  className={`relative inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${
+                  className={`relative inline-flex cursor-pointer items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
                     active ? 'text-zinc-950' : 'text-zinc-400 hover:text-zinc-100'
                   }`}
                 >
@@ -271,7 +271,7 @@ export function TechParkMap({
                     <motion.span
                       layoutId="map-mode-pill"
                       transition={{ type: 'spring', stiffness: 460, damping: 32 }}
-                      className="absolute inset-0 rounded-lg bg-[#FAFAFA]"
+                      className="absolute inset-0 rounded-md bg-[#FAFAFA]"
                     />
                   )}
                   <Icon className="relative z-10 h-3.5 w-3.5" />
@@ -287,10 +287,10 @@ export function TechParkMap({
               type="button"
               onClick={() => setLeavesOnly((prev) => !prev)}
               aria-pressed={leavesOnly}
-              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-xs font-medium transition ${
+              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition ${
                 leavesOnly
                   ? 'border-amber-400/50 bg-amber-500/15 text-amber-200'
-                  : 'border-white/10 bg-white/[0.04] text-zinc-300 hover:bg-white/[0.08]'
+                  : 'border-white/10 bg-[#0B0B0E] text-zinc-300 hover:border-white/25'
               }`}
               title="Toggle nested directory headers to avoid overlapping labels on monorepos"
             >
@@ -308,7 +308,7 @@ export function TechParkMap({
             <button
               type="button"
               onClick={handleGoUp}
-              className="mr-1 inline-flex cursor-pointer items-center gap-1 rounded-lg border border-white/10 bg-white/[0.05] px-2 py-1 text-[11px] font-sans font-medium text-zinc-200 transition hover:bg-white/10"
+              className="mr-1 inline-flex cursor-pointer items-center gap-1 rounded-md border border-white/10 bg-[#0B0B0E] px-2 py-1 font-sans text-[11px] font-medium text-zinc-200 transition hover:border-white/25"
             >
               <ArrowLeft className="h-3 w-3" />
               Back
@@ -350,14 +350,14 @@ export function TechParkMap({
         {(isCapped || analysis.truncated) && (
           <div className="flex flex-wrap items-center gap-2">
             {isCapped && (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-0.5 text-[11px] font-medium text-amber-300">
+              <span className="inline-flex items-center gap-1.5 rounded-md border border-amber-500/30 bg-amber-500/10 px-2.5 py-0.5 text-[11px] font-medium text-amber-300">
                 <Info className="h-3 w-3 shrink-0" />
                 Top {scoped.renderedInFolder.toLocaleString()} of{' '}
                 {scoped.totalInFolder.toLocaleString()} files
               </span>
             )}
             {analysis.truncated && (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-red-500/30 bg-red-500/10 px-2.5 py-0.5 text-[11px] font-medium text-red-300">
+              <span className="inline-flex items-center gap-1.5 rounded-md border border-red-500/30 bg-red-500/10 px-2.5 py-0.5 text-[11px] font-medium text-red-300">
                 <AlertTriangle className="h-3 w-3 shrink-0" />
                 GitHub tree truncated — massive monorepo
               </span>
@@ -380,15 +380,15 @@ export function TechParkMap({
               aria-pressed={isSelected}
               className={`flex cursor-pointer items-center gap-2 rounded-lg border px-2.5 py-1.5 text-xs transition ${
                 isSelected
-                  ? 'border-white/35 bg-white/[0.11] text-white shadow-sm'
+                  ? 'border-white bg-white/[0.08] text-white'
                   : isDimmed
-                    ? 'border-white/5 bg-white/[0.02] text-zinc-500 opacity-60 hover:opacity-100'
-                    : 'border-white/10 bg-white/[0.03] text-zinc-200 hover:bg-white/[0.07]'
+                    ? 'border-white/[0.06] bg-[#0B0B0E] text-zinc-500 opacity-55 hover:opacity-100'
+                    : 'border-white/10 bg-[#0B0B0E] text-zinc-200 hover:border-white/25'
               }`}
               title={`Spotlight ${meta.label}`}
             >
               <span
-                className="h-2.5 w-2.5 shrink-0 rounded-full ring-1 ring-white/20"
+                className="h-2 w-2 shrink-0 rounded-[2px]"
                 style={{ backgroundColor: meta.color }}
               />
               <span className="font-medium">{meta.shortLabel}</span>
@@ -403,7 +403,7 @@ export function TechParkMap({
           <button
             type="button"
             onClick={() => onSelectZone(null)}
-            className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-white/15 bg-white/[0.06] px-2.5 py-1.5 text-[11px] font-medium text-zinc-300 transition hover:bg-white/10 hover:text-white"
+            className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-white/15 bg-[#141418] px-2.5 py-1.5 text-[11px] font-medium text-zinc-300 transition hover:border-white/30 hover:text-white"
           >
             <X className="h-3 w-3" />
             Clear spotlight
@@ -412,7 +412,7 @@ export function TechParkMap({
       </div>
 
       {/* Fixed-Height Visualization Canvas */}
-      <div className="relative h-[520px] w-full overflow-hidden rounded-xl border border-white/10 bg-[#09090B]">
+      <div className="relative h-[520px] w-full overflow-hidden rounded-lg border border-white/10 bg-[#080808]">
         {mapMode === 'treemap' ? (
           <ResponsiveTreeMap<TreemapNode>
             key={`treemap-${currentFolder}-${leavesOnly ? 'flat' : 'grouped'}`}
@@ -425,7 +425,7 @@ export function TechParkMap({
             innerPadding={leavesOnly ? 1.5 : 2}
             outerPadding={4}
             borderWidth={1}
-            borderColor="#09090B"
+            borderColor="#080808"
             nodeOpacity={0.94}
             enableParentLabel={!leavesOnly}
             parentLabelPosition="top"
@@ -438,7 +438,7 @@ export function TechParkMap({
               if (activeZone && node.data.zone !== activeZone) {
                 return 'rgba(244, 244, 245, 0.28)'
               }
-              return node.data.zone === 'bunker' ? '#F4F4F5' : '#09090B'
+              return node.data.zone === 'bunker' ? '#F4F4F5' : '#080808'
             }}
             animate={false}
             theme={CHART_THEME}
@@ -475,7 +475,7 @@ export function TechParkMap({
         {/* Center Info Badge in Sunburst Mode */}
         {mapMode === 'sunburst' && (
           <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-            <div className="flex flex-col items-center rounded-full border border-white/10 bg-[#09090B]/85 px-4 py-2 text-center backdrop-blur-md">
+            <div className="flex flex-col items-center rounded-full border border-white/10 bg-[#101013] px-4 py-2 text-center">
               <span className="max-w-[120px] truncate font-mono text-xs font-semibold text-zinc-100">
                 {scoped.tree.name}
               </span>

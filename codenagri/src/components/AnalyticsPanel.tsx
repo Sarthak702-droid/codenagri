@@ -105,12 +105,12 @@ export function AnalyticsPanel({
   return (
     <div className="flex flex-col gap-5">
       {/* Proportional Zone Share Bar */}
-      <SpotlightCard className="rounded-2xl p-4 sm:p-5">
+      <SpotlightCard className="rounded-xl p-4 sm:p-5">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <Layers className="h-4 w-4 text-emerald-400" />
-            <h2 className="text-sm font-semibold text-zinc-100 sm:text-base">
-              Campus Zone Composition
+            <h2 className="font-display text-sm font-bold tracking-tight text-zinc-100 sm:text-base">
+              Zone Breakdown
             </h2>
           </div>
           <span className="text-xs text-zinc-400">
@@ -118,7 +118,7 @@ export function AnalyticsPanel({
           </span>
         </div>
 
-        <div className="flex h-7 w-full overflow-hidden rounded-xl border border-white/10 bg-black/40 p-0.5">
+        <div className="flex h-7 w-full overflow-hidden rounded-lg border border-white/10 bg-[#080808] p-0.5">
           {ZONE_ORDER.map((zoneId) => {
             const count = analysis.vastu.zoneCounts[zoneId]
             if (count === 0) return null
@@ -138,7 +138,7 @@ export function AnalyticsPanel({
                   opacity: dimmed ? 0.25 : 0.92,
                 }}
                 title={`${meta.label}: ${count.toLocaleString()} files (${pct.toFixed(1)}%)`}
-                className="flex h-full min-w-[6px] cursor-pointer items-center justify-center transition-opacity first:rounded-l-lg last:rounded-r-lg hover:opacity-100"
+                className="flex h-full min-w-[6px] cursor-pointer items-center justify-center transition-opacity first:rounded-l-md last:rounded-r-md hover:opacity-100"
               >
                 {pct >= 11 && (
                   <span
@@ -173,7 +173,7 @@ export function AnalyticsPanel({
                 }`}
               >
                 <span
-                  className="h-2.5 w-2.5 rounded-full"
+                  className="h-2.5 w-2.5 rounded-[2px]"
                   style={{ backgroundColor: meta.color }}
                 />
                 <span className="text-zinc-300">{meta.shortLabel}</span>
@@ -187,7 +187,7 @@ export function AnalyticsPanel({
       {/* Two-Column Interactive Charts */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         {/* Depth Distribution Histogram */}
-        <SpotlightCard className="rounded-2xl p-4 sm:p-5">
+        <SpotlightCard className="rounded-xl p-4 sm:p-5">
           <div className="mb-3 flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <BarChart3 className="h-4 w-4 text-amber-400" />
@@ -195,7 +195,7 @@ export function AnalyticsPanel({
                 Folder Depth Distribution
               </h3>
             </div>
-            <span className="rounded-full border border-white/10 bg-white/[0.04] px-2 py-0.5 font-mono text-[10px] text-zinc-400">
+            <span className="rounded-md border border-white/10 bg-[#080808] px-2 py-0.5 font-mono text-[10px] text-zinc-400">
               d5+ = Bunkers
             </span>
           </div>
@@ -231,7 +231,7 @@ export function AnalyticsPanel({
                 motionConfig="gentle"
                 theme={BAR_THEME}
                 tooltip={({ data }) => (
-                  <div className="rounded-xl border border-white/15 bg-[#09090B]/95 px-3 py-2 text-xs shadow-xl backdrop-blur-md">
+                  <div className="rounded-lg border border-white/15 bg-[#101013] px-3 py-2 text-xs">
                     <p className="font-mono font-semibold text-zinc-100">
                       Depth {data.depthNum}
                       {data.depthNum >= 5 ? ' · /utils Bunker' : ''}
@@ -251,7 +251,7 @@ export function AnalyticsPanel({
         </SpotlightCard>
 
         {/* Top 10 Largest Offenders */}
-        <SpotlightCard className="rounded-2xl p-4 sm:p-5">
+        <SpotlightCard className="rounded-xl p-4 sm:p-5">
           <div className="mb-3 flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <Flame className="h-4 w-4 text-red-400" />
@@ -304,7 +304,7 @@ export function AnalyticsPanel({
                   const found = offenderMap.get(String(data.id))
                   if (!found) return null
                   return (
-                    <div className="max-w-xs rounded-xl border border-white/15 bg-[#09090B]/95 px-3 py-2 text-xs shadow-xl backdrop-blur-md">
+                    <div className="max-w-xs rounded-lg border border-white/15 bg-[#101013] px-3 py-2 text-xs">
                       <p className="break-all font-mono font-semibold text-zinc-100">
                         {found.path}
                       </p>

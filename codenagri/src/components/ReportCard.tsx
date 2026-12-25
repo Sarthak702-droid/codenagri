@@ -201,6 +201,10 @@ export function ReportCard({
     if (!cardRef.current) {
       throw new Error('Card element unavailable')
     }
+    if (typeof document !== 'undefined' && document.fonts?.ready) {
+      await document.fonts.ready.catch(() => undefined)
+    }
+    // 420x746 logical px at pixelRatio 3 = 1260x2238 (crisp 9:16 Story/Status PNG)
     return toPng(cardRef.current, {
       pixelRatio: 3,
       width: CARD_WIDTH,
@@ -529,18 +533,13 @@ export function ReportCard({
                       const count = analysis.vastu.zoneCounts[zoneId]
                       const pct = Math.round((count / totalFiles) * 100)
                       const isFilled = idx === 0 || idx === 3
-                      const isOutlinedLime = idx === 1
 
                       return (
                         <div
                           key={zoneId}
                           style={{
                             backgroundColor: isFilled ? '#D4FF00' : '#0E0E0E',
-                            borderColor: isFilled
-                              ? '#D4FF00'
-                              : isOutlinedLime
-                                ? '#D4FF00'
-                                : 'rgba(255,255,255,0.28)',
+                            borderColor: '#D4FF00',
                             color: isFilled ? '#080808' : '#FAFAFA',
                           }}
                           className="flex flex-col justify-between border p-3"
@@ -591,7 +590,7 @@ export function ReportCard({
                         DEPTH {analysis.vastu.maxDepth} · {analysis.vastu.bloatedCount} BLOATED
                       </span>
                     </div>
-                    <p className="mt-2.5 line-clamp-4 text-[12.5px] font-medium leading-[1.48] text-zinc-100">
+                    <p className="mt-2 line-clamp-5 text-[12px] font-medium leading-[1.42] text-zinc-100">
                       &ldquo;{activeRoast}&rdquo;
                     </p>
                   </div>
@@ -663,7 +662,7 @@ export function ReportCard({
 
                   {/* Top Bento Pair: Vastu Score + Sparkline & Max Depth + 7-Dot Bar */}
                   <div className="grid grid-cols-12 gap-2">
-                    <div className="col-span-7 flex flex-col justify-between rounded-md border border-emerald-500/45 bg-[#071D14] p-3.5">
+                    <div className="col-span-7 flex flex-col justify-between rounded-md border border-emerald-500/45 bg-[#071D14] p-3">
                       <div className="flex items-baseline justify-between">
                         <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-emerald-300/80">
                           Vastu Score
@@ -672,7 +671,7 @@ export function ReportCard({
                           d0→d9
                         </span>
                       </div>
-                      <div className="my-2 flex items-baseline gap-1">
+                      <div className="my-1.5 flex items-baseline gap-1">
                         <span
                           className="font-display text-5xl font-black leading-none text-emerald-300"
                           style={{ fontVariantNumeric: 'tabular-nums' }}
@@ -698,11 +697,11 @@ export function ReportCard({
                       </div>
                     </div>
 
-                    <div className="col-span-5 flex flex-col justify-between rounded-md border border-emerald-500/30 bg-[#0B261B] p-3.5">
+                    <div className="col-span-5 flex flex-col justify-between rounded-md border border-emerald-500/30 bg-[#0B261B] p-3">
                       <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-emerald-300/80">
                         Max Depth
                       </span>
-                      <div className="my-2 flex items-baseline gap-1">
+                      <div className="my-1.5 flex items-baseline gap-1">
                         <span
                           className="font-display text-4xl font-extrabold leading-none text-white"
                           style={{ fontVariantNumeric: 'tabular-nums' }}
@@ -784,7 +783,7 @@ export function ReportCard({
                         )
                       })}
                     </div>
-                    <div className="mt-2.5 grid grid-cols-2 gap-x-3 gap-y-1 font-mono text-[10px]">
+                    <div className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 font-mono text-[10px]">
                       {ZONE_ORDER.map((zoneId) => {
                         const meta = ZONE_META[zoneId]
                         const count = analysis.vastu.zoneCounts[zoneId]
@@ -819,11 +818,11 @@ export function ReportCard({
                   </div>
 
                   {/* White-Bordered ROAST Block */}
-                  <div className="rounded-md border border-white/85 bg-[#0B0B0B] p-3.5">
+                  <div className="rounded-md border border-white/85 bg-[#0B0B0B] p-3">
                     <span className="font-mono text-[9px] font-bold uppercase tracking-[0.16em] text-emerald-300">
                       ROAST
                     </span>
-                    <p className="mt-1.5 line-clamp-3 text-[12.5px] font-medium leading-[1.45] text-zinc-100">
+                    <p className="mt-1 line-clamp-4 text-[12px] font-medium leading-[1.4] text-zinc-100">
                       &ldquo;{activeRoast}&rdquo;
                     </p>
                   </div>
@@ -984,7 +983,7 @@ export function ReportCard({
                         {analysis.vastu.avgSizeKb.toFixed(1)} KB AVG · {analysis.vastu.bloatedCount} BLOATED
                       </span>
                     </div>
-                    <p className="mt-2 line-clamp-4 text-[12.5px] font-medium leading-[1.48] text-[#F4F4F0]">
+                    <p className="mt-1.5 line-clamp-5 text-[12px] font-medium leading-[1.42] text-[#F4F4F0]">
                       &ldquo;{activeRoast}&rdquo;
                     </p>
                   </div>

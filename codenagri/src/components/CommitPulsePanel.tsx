@@ -1,14 +1,11 @@
 import { ResponsiveBar } from '@nivo/bar'
-import { AnimatePresence, motion } from 'framer-motion'
-import { BarChart3, ExternalLink, Flame, GitCommitHorizontal, ShieldCheck } from 'lucide-react'
+import { motion } from 'framer-motion'
+import { BarChart3, ExternalLink, GitCommitHorizontal, ShieldCheck } from 'lucide-react'
 import type { DeveloperAnalysis } from '../types/repo'
 import { SpotlightCard } from './SpotlightCard'
-import { RoastStage } from './RoastStage'
 
 interface CommitPulsePanelProps {
   analysis: DeveloperAnalysis
-  roastOpen: boolean
-  onToggleRoast: () => void
 }
 
 const BAR_THEME = {
@@ -43,11 +40,7 @@ const BAR_THEME = {
   },
 }
 
-export function CommitPulsePanel({
-  analysis,
-  roastOpen,
-  onToggleRoast,
-}: CommitPulsePanelProps) {
+export function CommitPulsePanel({ analysis }: CommitPulsePanelProps) {
   const barData = analysis.dailyActivity.map((d) => ({
     date: d.date,
     label: d.label.split(' ')[1] || d.label,
@@ -59,11 +52,11 @@ export function CommitPulsePanel({
     <div className="flex flex-col gap-5">
       {/* 2-Column Activity Chart + Vastu Score Pillar Breakdown */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        <SpotlightCard className="rounded-2xl p-4 sm:p-5 lg:col-span-7">
+        <SpotlightCard className="rounded-xl p-4 sm:p-5 lg:col-span-7">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <BarChart3 className="h-4 w-4 text-emerald-400" />
-              <h2 className="text-sm font-semibold text-zinc-100 sm:text-base">
+              <h2 className="font-display text-sm font-bold tracking-tight text-zinc-100 sm:text-base">
                 30-Day Public Commit Pulse
               </h2>
             </div>
@@ -98,7 +91,7 @@ export function CommitPulsePanel({
               motionConfig="gentle"
               theme={BAR_THEME}
               tooltip={({ data }) => (
-                <div className="rounded-xl border border-white/15 bg-[#09090B]/95 px-3 py-2 text-xs shadow-xl backdrop-blur-md">
+                <div className="rounded-lg border border-white/15 bg-[#101013] px-3 py-2 text-xs">
                   <p className="font-mono font-semibold text-zinc-100">{data.date}</p>
                   <p className="mt-0.5 font-mono text-emerald-300">
                     {data.commits} commit{data.commits === 1 ? '' : 's'}
@@ -112,7 +105,7 @@ export function CommitPulsePanel({
           </div>
         </SpotlightCard>
 
-        <SpotlightCard className="flex flex-col justify-between rounded-2xl p-4 sm:p-5 lg:col-span-5">
+        <SpotlightCard className="flex flex-col justify-between rounded-xl p-4 sm:p-5 lg:col-span-5">
           <div>
             <div className="mb-4 flex items-center justify-between">
               <div className="flex items-center gap-2">
@@ -156,64 +149,11 @@ export function CommitPulsePanel({
               })}
             </div>
           </div>
-
-          <div className="mt-5 flex items-center justify-between border-t border-white/[0.08] pt-3.5">
-            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-200">
-              <Flame className={`h-4 w-4 ${roastOpen ? 'text-amber-400' : 'text-zinc-500'}`} />
-              <span>Architecture Notes</span>
-              <kbd className="hidden rounded border border-white/10 bg-white/[0.05] px-1.5 py-0.5 font-mono text-[10px] text-zinc-500 sm:inline">
-                R
-              </kbd>
-            </span>
-            <button
-              type="button"
-              role="switch"
-              aria-checked={roastOpen}
-              onClick={onToggleRoast}
-              className={`relative inline-flex h-6 w-11 cursor-pointer items-center rounded-full border transition-colors ${
-                roastOpen
-                  ? 'border-amber-400/60 bg-amber-500/25'
-                  : 'border-white/15 bg-white/[0.08]'
-              }`}
-            >
-              <motion.span
-                layout
-                transition={{ type: 'spring', stiffness: 500, damping: 32 }}
-                className={`inline-block h-4 w-4 rounded-full ${
-                  roastOpen ? 'translate-x-[22px] bg-amber-400' : 'translate-x-[3px] bg-zinc-300'
-                }`}
-              />
-            </button>
-          </div>
         </SpotlightCard>
       </div>
 
-      {/* Expandable Interactive Roast Stage */}
-      <AnimatePresence initial={false}>
-        {roastOpen && (
-          <motion.div
-            key="dev-roast"
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-            className="overflow-hidden"
-          >
-            <RoastStage
-              items={analysis.roastItems}
-              targetLabel={`@${analysis.profile.login}`}
-              ownerLogin={analysis.profile.login}
-              avatarDataUrl={analysis.profile.avatarDataUrl}
-              avatarUrl={analysis.profile.avatarUrl}
-              verdictTone={analysis.verdictTone}
-              score={analysis.vastuScore}
-            />
-          </motion.div>
-        )}
-      </AnimatePresence>
-
       {/* Recent Commit Feed */}
-      <SpotlightCard className="rounded-2xl p-4 sm:p-5">
+      <SpotlightCard className="rounded-xl p-4 sm:p-5">
         <div className="mb-3.5 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <GitCommitHorizontal className="h-4 w-4 text-emerald-400" />

@@ -33,7 +33,7 @@ const ERROR_CONFIG: Record<GitHubErrorKind, ErrorPresentation> = {
     title: '404 — Plot Not Found',
     icon: MapPinOff,
     accentBorder: 'border-red-500/30',
-    accentBg: 'bg-red-500/[0.07]',
+    accentBg: 'bg-[#170C0E]',
     iconColor: 'text-red-400',
     hint: 'Double-check the spelling or make sure the repository is public on GitHub.',
   },
@@ -41,7 +41,7 @@ const ERROR_CONFIG: Record<GitHubErrorKind, ErrorPresentation> = {
     title: 'Gated Tech Park (Private / Restricted)',
     icon: Lock,
     accentBorder: 'border-amber-500/30',
-    accentBg: 'bg-amber-500/[0.07]',
+    accentBg: 'bg-[#17120A]',
     iconColor: 'text-amber-400',
     hint: 'CodeNagri uses the unauthenticated public GitHub API, so private or restricted repos cannot be surveyed.',
   },
@@ -49,7 +49,7 @@ const ERROR_CONFIG: Record<GitHubErrorKind, ErrorPresentation> = {
     title: 'Silk Board API Jam (60 req/hr Limit)',
     icon: Clock,
     accentBorder: 'border-amber-500/35',
-    accentBg: 'bg-amber-500/[0.08]',
+    accentBg: 'bg-[#17120A]',
     iconColor: 'text-amber-400',
     hint: 'GitHub caps unauthenticated requests to 60 per hour per IP. Cached repos still open instantly.',
   },
@@ -57,7 +57,7 @@ const ERROR_CONFIG: Record<GitHubErrorKind, ErrorPresentation> = {
     title: 'Check Your Repo Address',
     icon: AlertTriangle,
     accentBorder: 'border-red-500/30',
-    accentBg: 'bg-red-500/[0.06]',
+    accentBg: 'bg-[#170C0E]',
     iconColor: 'text-red-400',
     hint: 'Enter a valid format like facebook/react or https://github.com/vercel/next.js.',
   },
@@ -65,7 +65,7 @@ const ERROR_CONFIG: Record<GitHubErrorKind, ErrorPresentation> = {
     title: 'Empty Plot — No Source Files',
     icon: FolderOpen,
     accentBorder: 'border-zinc-500/40',
-    accentBg: 'bg-white/[0.04]',
+    accentBg: 'bg-[#101013]',
     iconColor: 'text-zinc-300',
     hint: 'This repository has no eligible text/source blobs left to map after filtering binaries.',
   },
@@ -73,7 +73,7 @@ const ERROR_CONFIG: Record<GitHubErrorKind, ErrorPresentation> = {
     title: 'Network Disconnected',
     icon: WifiOff,
     accentBorder: 'border-red-500/30',
-    accentBg: 'bg-red-500/[0.07]',
+    accentBg: 'bg-[#170C0E]',
     iconColor: 'text-red-400',
     hint: 'Could not reach api.github.com. Verify your internet connection and try again.',
   },
@@ -101,18 +101,18 @@ export function ErrorBanner({ error, onDismiss, onRetry }: ErrorBannerProps) {
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, y: -8, scale: 0.99 }}
       transition={{ duration: 0.2 }}
-      className={`w-full rounded-2xl backdrop-blur-md border ${config.accentBorder} ${config.accentBg} p-4 shadow-[0_8px_32px_rgba(0,0,0,0.35)]`}
+      className={`w-full rounded-xl border ${config.accentBorder} ${config.accentBg} p-4`}
     >
       <div className="flex flex-col sm:flex-row sm:items-start gap-3">
         <div className="flex items-start gap-3 flex-1 min-w-0">
-          <div className="p-2 rounded-xl bg-black/30 border border-white/10 shrink-0">
+          <div className="p-2 rounded-lg bg-[#080808] border border-white/10 shrink-0">
             <Icon className={`w-5 h-5 ${config.iconColor}`} />
           </div>
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
               <h3 className="text-sm font-semibold text-zinc-100">{config.title}</h3>
               {error.status ? (
-                <span className="font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/[0.06] border border-white/10 text-zinc-300">
+                <span className="font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 rounded bg-white/[0.06] border border-white/10 text-zinc-300">
                   HTTP {error.status}
                 </span>
               ) : null}
@@ -121,7 +121,7 @@ export function ErrorBanner({ error, onDismiss, onRetry }: ErrorBannerProps) {
               {error.message}
             </p>
             {resetTime ? (
-              <p className="mt-1.5 inline-flex items-center gap-1.5 text-xs font-mono text-amber-300 bg-amber-500/10 border border-amber-500/25 rounded-lg px-2.5 py-1">
+              <p className="mt-1.5 inline-flex items-center gap-1.5 text-xs font-mono text-amber-300 bg-amber-500/10 border border-amber-500/25 rounded-md px-2.5 py-1">
                 <Clock className="w-3.5 h-3.5" />
                 <span>Window resets around {resetTime} (local time)</span>
               </p>
